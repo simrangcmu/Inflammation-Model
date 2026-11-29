@@ -430,10 +430,3 @@ def render_recruitment_movement_timeline():
 
     st.plotly_chart(figure, use_container_width=True)
 
-    st.caption(
-        "Recruitment markers show the ticks at which the model checks "
-        "for new cells. The curves illustrate movement frequency: "
-        "neutrophils move twice per tick, while macrophages move once. "
-        "The curves are conceptual representations, not measured cell paths."
-    )
-

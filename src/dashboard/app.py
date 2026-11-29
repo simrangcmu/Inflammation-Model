@@ -1,3 +1,4 @@
+
 import streamlit as st
 import plotly.graph_objects as go
 
@@ -12,7 +13,7 @@ from visualizations import (
     render_population_metrics,
     render_spatial_visualization,
     render_inflammation_graph,
-    render_inflammation_state, 
+    render_inflammation_state,
     render_recruitment_movement_timeline
 )
 
@@ -21,8 +22,6 @@ from controls import (
     render_controls
 )
 
-
-# configure the dashboard
 st.set_page_config(
     page_title="Inflammatory Simulation Dashboard",
     page_icon="🧬",
@@ -30,10 +29,9 @@ st.set_page_config(
 )
 
 
-# define the biological parameters used by the simulation
 def create_simulation(pnr=0.02, pmr=0.04):
 
-    # neutrophil parameters
+    # Neutrophil parameters
     neutrophil_params = {
         "movesPerTick_n": 2,
         "n_k_grad": 80,
@@ -42,7 +40,7 @@ def create_simulation(pnr=0.02, pmr=0.04):
         "inc_neutroReleasePro": 0.001
     }
 
-    # macrophage parameters
+    # Macrophage parameters
     macrophage_params = {
         "movesPerTick_m": 1,
         "prob_macroPhagoApop": 1.0,
@@ -54,7 +52,7 @@ def create_simulation(pnr=0.02, pmr=0.04):
         "thresh_macroLeave": 0.02
     }
 
-    # create a new simulation with no initial agents
+    # Create a new simulation with no initial agents
     sim = simulation(
         grid_size=100,
         neutrophil_positions=[],
@@ -72,16 +70,8 @@ def create_simulation(pnr=0.02, pmr=0.04):
 initialize_simulation(create_simulation)
 
 
-# Dashboard title
 st.title("Modeling the Inflammatory Response")
 
-st.write(
-    "An interactive spatial simulation of the cellular and molecular "
-    "dynamics involved in inflammation."
-)
-
-
-# Create dashboard tabs
 background_tab, simulation_tab, discussion_tab = st.tabs(
     [
         "Background & Model",
@@ -90,39 +80,26 @@ background_tab, simulation_tab, discussion_tab = st.tabs(
     ]
 )
 
-
-# ------------------------------------------
-# TAB 1: BACKGROUND & MODEL
-# ------------------------------------------
-
 with background_tab:
 
-    st.header("Understanding Inflammation in Rheumatoid Arthritis")
+    st.header("Understanding Inflammation")
 
     st.markdown("""
-    Rheumatoid arthritis (RA) is a chronic inflammatory disease in which the
-    immune system mistakenly attacks the body's own joint tissues.
+    An initial circle of damage can either be an accute injury/wound or a precursor for
+    chronic inflammation. The research paper uses COPD, a chronic lung disease, as an example of chronic inflammation.
 
-    Inflammation is normally a protective response. Immune cells are recruited
-    to a site of injury or infection, help remove harmful material, and
-    eventually contribute to resolving the response. However, when
-    pro-inflammatory signaling persists or the mechanisms responsible for
-    resolution are insufficient, inflammation can become chronic.
+    Inflammation is used to initiate the body's healing process. Immune cells are recruited to the site of injury,
+    remove harmful bacteria, and help resolve the inflammatory response. However, if pro-inflammatory signaling persists 
+    or if resolution mechanisms are insufficient, then inflammation can become chronic.
     """)
 
     st.info(
-        "**Our driving question:** How do changes in neutrophil and macrophage "
-        "recruitment influence the balance between pro-inflammatory and "
-        "anti-inflammatory signaling over time?"
+        "**Our driving question:** How does neutrophil and macrophage recruitment influence pro and anti inflammatory signaling and balance over time?"
     )
 
     st.divider()
 
-    # --------------------------------------------------
-    # 1. THE TWO INFLAMMATORY MEDIATORS
-    # --------------------------------------------------
-
-    st.subheader("1. Understanding the inflammatory environment")
+    st.subheader("1. Pro- and anti-inflammatory mediators")
 
     col1, col2 = st.columns(2)
 
@@ -139,9 +116,8 @@ with background_tab:
                 Pro-inflammatory mediator (c)
             </h3>
             <p style="color:#1F2937; font-size:16px; line-height:1.6;">
-                Represents pro-inflammatory signaling in the environment.
-                Neutrophils contribute to this signal by releasing
-                pro-inflammatory mediator.
+                Represents pro-inflammatory signaling that body releases to amplify inflammatory response when 
+                injury occurs. 
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -159,48 +135,56 @@ with background_tab:
                 Anti-inflammatory mediator (g)
             </h3>
             <p style="color:#1F2937; font-size:16px; line-height:1.6;">
-                Represents anti-inflammatory signaling. Activated
-                macrophages can release this mediator and contribute
-                to resolving inflammation.
+                Represents anti-inflammatory signaling that body releases to reduce inflammatory response when
+                injury occurs. 
             </p>
         </div>
         """, unsafe_allow_html=True)
 
-    st.markdown("""
-    The simulation tracks both mediators across a spatial grid. Their
-    concentrations change over time as cells move, interact, release
-    mediators, and are recruited into the environment.
-    """)
-
     st.divider()
 
-    # --------------------------------------------------
-    # 2. NEUTROPHIL RECRUITMENT PATHWAY
-    # --------------------------------------------------
-
-    st.subheader("2. Neutrophil recruitment pathway")
+    st.subheader("2. Recruitment of Neutrophils")
 
     st.markdown("""
-    Neutrophil recruitment depends on the local inflammatory environment.
-    When the recruitment conditions are met, the model uses PNR
-    (neutrophil recruitment probability) to determine whether a new
-    neutrophil is recruited.
+    Neutrophils move towards the site of infection, engulfing bacteria.
+    It is recruited by pro-inflammatory mediators and increase inflammation in the area. 
+    Their lifespan is relatively short, typically lasting only an hour to a day. 
     """)
 
     neutrophil_pathway = """
     digraph NeutrophilPathway {
-        graph [bgcolor="transparent", rankdir=LR, pad="0.25",
-               nodesep="0.35", ranksep="0.5"];
+        graph [bgcolor="transparent", rankdir=LR, pad="0.15",
+               nodesep="0.25", ranksep="0.35"];
+
         node [shape=box, style="rounded,filled", fontname="Arial",
               fontsize=11, margin="0.16,0.10", color="#64748b"];
+
         edge [fontname="Arial", fontsize=9, color="#64748b"];
 
-        Environment [label="Local environment\\n(c and g)", fillcolor="#E8F1FC"];
-        Conditions [label="Recruitment conditions met?\\nc > 0.05 and g < 0.015",
-                    fillcolor="#F1F5F9"];
-        PNR [label="PNR\\nRecruitment probability", fillcolor="#DBEAFE"];
-        Neutrophil [label="Neutrophil recruited", fillcolor="#DCEFE3"];
-        Release [label="Pro-inflammatory\\nmediator release", fillcolor="#FCE8E8"];
+        Environment [
+            label="Local environment\\n(c and g)",
+            fillcolor="#E8F1FC"
+        ];
+
+        Conditions [
+            label="Recruitment conditions met?\\nc > 0.05 and g < 0.015",
+            fillcolor="#F1F5F9"
+        ];
+
+        PNR [
+            label="PNR\\nRecruitment probability",
+            fillcolor="#DBEAFE"
+        ];
+
+        Neutrophil [
+            label="Neutrophil recruited",
+            fillcolor="#DCEFE3"
+        ];
+
+        Release [
+            label="Pro-inflammatory\\nmediator release",
+            fillcolor="#FCE8E8"
+        ];
 
         Environment -> Conditions;
         Conditions -> PNR [label="Yes"];
@@ -210,90 +194,203 @@ with background_tab:
     }
     """
 
-    st.graphviz_chart(neutrophil_pathway, use_container_width=True)
-
-    st.caption(
-        "The diagram represents the model's simplified recruitment feedback. "
-        "PNR controls recruitment probability; it is not the same as the "
-        "probability that a neutrophil releases mediator."
+    st.graphviz_chart(
+        neutrophil_pathway,
+        use_container_width=True
     )
 
-    st.divider()
 
-    # --------------------------------------------------
-    # 3. RECRUITMENT AND MOVEMENT SCHEDULE
-    # --------------------------------------------------
+    st.divider()
 
     st.subheader("3. Recruitment and movement schedule")
 
     st.markdown("""
-    Neutrophils and macrophages operate on different recruitment and
-    movement schedules. The timeline below shows when the model checks
-    for recruitment and how frequently each cell type moves.
+    Neutrophils and macrophages are recruited at different times and have different movement schedules. 
+    It is important to note that macrophages also have a larger lifespan, typically lasting several days to weeks 
+    so don't need to be recruited as frequently as neutrophils. 
     """)
 
     render_recruitment_movement_timeline()
 
     st.divider()
 
-    # --------------------------------------------------
-    # 4. MACROPHAGES AND INFLAMMATION RESOLUTION
-    # --------------------------------------------------
 
-    st.subheader("4. Macrophages and inflammation resolution")
+    st.subheader("4. Macrophage Clearance vs. Necrosis")
 
     st.markdown("""
-    Macrophages can contribute to inflammation resolution by engulfing
-    apoptotic neutrophils. In this model, a macrophage becomes activated
-    after successful phagocytosis. Activated macrophages can then release
-    anti-inflammatory mediator (`g`).
-
-    This creates a second pathway that can counterbalance
-    pro-inflammatory signaling:
+    After neutrophils undergo apoptosis, the macrophages either clear them by engulfing them 
+    or fail to clear them, which leads to necrosis. It is important to remove apoptotic neutrophils 
+    otherwise, it can cause tissue damage. 
     """)
 
-    macrophage_pathway = """
-    digraph MacrophagePathway {
-        graph [bgcolor="transparent", rankdir=LR, pad="0.25",
-               nodesep="0.35", ranksep="0.5"];
-        node [shape=box, style="rounded,filled", fontname="Arial",
-              fontsize=11, margin="0.16,0.10", color="#64748b"];
-        edge [fontname="Arial", fontsize=9, color="#64748b"];
+    outcome_pathway = """
+    digraph InflammationOutcomes {
 
-        Apoptotic [label="Apoptotic\\nneutrophil", fillcolor="#F1F5F9"];
-        Phagocytosis [label="Macrophage\\nphagocytosis", fillcolor="#E5F4E9"];
-        Activation [label="Macrophage\\nactivation", fillcolor="#DCEFE3"];
-        Release [label="Anti-inflammatory\\nmediator release (g)", fillcolor="#E8F1FC"];
-        Environment [label="Inflammatory\\nenvironment", fillcolor="#F1F5F9"];
+        graph [
+            bgcolor="transparent",
+            rankdir=LR,
+            newrank=true,
+            pad="0.15",
+            nodesep="0.35",
+            ranksep="0.5",
+            splines=ortho
+        ];
 
-        Apoptotic -> Phagocytosis;
-        Phagocytosis -> Activation;
-        Activation -> Release;
-        Release -> Environment;
+        node [
+            shape=box,
+            style="rounded,filled",
+            fontname="Arial",
+            fontsize=10,
+            margin="0.12,0.08",
+            color="#64748b"
+        ];
+
+        edge [
+            fontname="Arial",
+            fontsize=9,
+            color="#64748b"
+        ];
+
+        Apoptosis [
+            label="Neutrophil\\napoptosis",
+            fillcolor="#E8F1FC",
+            color="#2563EB"
+        ];
+
+        Apoptotic [
+            label="Apoptotic\\nneutrophil",
+            fillcolor="#F1F5F9"
+        ];
+
+        Apoptosis -> Apoptotic;
+
+        Clearance [
+            label="Macrophage\\nphagocytosis",
+            fillcolor="#E8F5EC",
+            color="#16A34A"
+        ];
+
+        Activation [
+            label="Macrophage\\nactivation",
+            fillcolor="#E8F5EC",
+            color="#16A34A"
+        ];
+
+        Anti [
+            label="Anti-inflammatory\\nmediator release (g)",
+            fillcolor="#E8F5EC",
+            color="#16A34A"
+        ];
+
+        Resolution [
+            label="Reduced inflammation\\nand tissue damage",
+            fillcolor="#DCFCE7",
+            color="#16A34A"
+        ];
+
+        Necrosis [
+            label="Progression toward\\nnecrosis",
+            fillcolor="#E8F1FC",
+            color="#2563EB"
+        ];
+
+        Toxic [
+            label="Release of toxic\\ncellular contents",
+            fillcolor="#DBEAFE",
+            color="#2563EB"
+        ];
+
+        Damage [
+            label="Additional tissue damage\\nand inflammation",
+            fillcolor="#BFDBFE",
+            color="#2563EB"
+        ];
+
+        Apoptotic -> Clearance;
+        Clearance -> Activation -> Anti -> Resolution;
+
+        Apoptotic -> Necrosis;
+        Necrosis -> Toxic -> Damage;
+
+        { rank=same; Clearance; Necrosis; }
+        { rank=same; Activation; Toxic; }
+        { rank=same; Anti; Damage; }
+        { rank=same; Resolution; }
     }
     """
 
-    st.graphviz_chart(macrophage_pathway, use_container_width=True)
-
-    st.caption(
-        "Macrophages are recruited where the pro-inflammatory mediator "
-        "exceeds the model's recruitment threshold (c > 0.4). Their "
-        "anti-inflammatory release depends on activation."
+    st.graphviz_chart(
+        outcome_pathway,
+        use_container_width=True,
+        height=350
     )
+
+    st.markdown("""
+    <div style="
+        display:flex;
+        gap:14px;
+        flex-wrap:wrap;
+        margin-top:12px;
+    ">
+        <div style="
+            flex:1;
+            min-width:220px;
+            background:#E8F5EC;
+            border-left:5px solid #16A34A;
+            border-radius:10px;
+            padding:16px;
+        ">
+            <h4 style="color:#15803D;">Resolution</h4>
+            <p style="color:#1F2937;">
+                Macrophages engulf apoptotic neutrophils, and release 
+                anti-inflammatory mediator (g), which regulates the inflammatory response.
+            </p>
+        </div>
+        <div style="
+            flex:1;
+            min-width:220px;
+            background:#E8F1FC;
+            border-left:5px solid #2563EB;
+            border-radius:10px;
+            padding:16px;
+        ">
+            <h4 style="color:#1D4ED8;">Necrosis</h4>
+            <p style="color:#1F2937;">
+                When apoptotic neutrophils are not cleared, they undergo necrosis 
+                which contributes to additional tissue damage. 
+            </p>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.divider()
+
+    st.subheader("5. Cytokine Concentrations")
+
+    st.markdown("""
+    Cytokines are signaling molecules that regulate the inflammatory response. 
+    While we have pro-inflammatory mediator and anti-inflammatory mediator concentrations, 
+    cytokines are what coordinate the inflammatory response. 
+
+    Healthy Regime: Cytokine signaling can help support a resolved inflammatory response by allowing 
+    neutrophils and macrophages to coordinate their actions effectively.
+
+    Impaired Regime: Cytokine singaling disrupts recruitment, which can lead to lack of neutrophil and macrophage clearance
+    and thus chronic inflammation. 
+    """)
 
     st.divider()
 
     # --------------------------------------------------
-    # 5. FOLLOWING INFLAMMATION OVER TIME
+    # 6. FOLLOWING INFLAMMATION OVER TIME
     # --------------------------------------------------
 
-    st.subheader("5. Following inflammation over time")
+    st.subheader("6. Following inflammation over time")
 
     st.markdown("""
-    The time-series graph in the Interactive Simulation tab tracks the
-    mean concentrations of `c` and `g` across the grid at each simulation
-    tick. Viewing both signals together helps us investigate how the
-    inflammatory environment changes over time.
+    In the interactive simulation tab, we have created a time-series graph that tracks the 
+    pro-inflammatory mediator (c) and anti-inflammatory mediator (g) concentrations over time. 
+    At the end of the simulation (12,000 ticks), the graph will show that inflammation is either resolved or chronic. 
     """)
 
     state_col1, state_col2, state_col3 = st.columns(3)
@@ -309,15 +406,6 @@ with background_tab:
 
     with state_col2:
         st.markdown("""
-        <div style="border-top:5px solid #F59E0B; padding:12px;">
-            <h4>Oscillatory</h4>
-            <p>Mediator concentrations fluctuate over time rather than
-            settling into a steady pattern.</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with state_col3:
-        st.markdown("""
         <div style="border-top:5px solid #EF4444; padding:12px;">
             <h4>Chronic</h4>
             <p>Pro-inflammatory signaling remains elevated, suggesting
@@ -325,19 +413,12 @@ with background_tab:
         </div>
         """, unsafe_allow_html=True)
 
-    st.caption(
-        "These are the qualitative states we aim to investigate. "
-        "The dashboard's current state-classification thresholds are "
-        "provisional and should be interpreted as model indicators, "
-        "not clinical diagnoses."
-    )
-
     st.divider()
 
 
-# ------------------------------------------
+# ==================================================
 # TAB 2: INTERACTIVE SIMULATION
-# ------------------------------------------
+# ==================================================
 
 with simulation_tab:
 
@@ -375,22 +456,21 @@ with simulation_tab:
                 st.session_state.inflammation_history
             )
 
-            
 
-
-# ------------------------------------------
+# ==================================================
 # TAB 3: DISCUSSION & TAKEAWAYS
-# ------------------------------------------
+# ==================================================
 
 with discussion_tab:
 
     st.header("Discussion & Takeaways")
 
     st.markdown("""
-    Explore how immune cell recruitment influences the balance between
-    pro-inflammatory and anti-inflammatory signaling. By adjusting
-    neutrophil recruitment (PNR) and macrophage recruitment (PMR), we
-    can investigate how different conditions shape inflammatory dynamics.
+    The goal of this project was to model the inflammatory response 
+    by looking into the balance between pro-inflammatory and anti-inflammatory 
+    mediators and cytokines that coordinate the inflammatory response. 
+    We can see how different combinations of neutrophil, macrophage recruitment 
+    and cytokine state and impact whether inflammation resolves or becomes chronic. 
     """)
 
     st.divider()
@@ -402,8 +482,9 @@ with discussion_tab:
     st.subheader("1. Experimental Comparisons")
 
     st.markdown("""
-    The simulation allows us to investigate three questions about
-    immune cell recruitment and inflammatory behavior.
+    The simulation allowed us to work with different combinations of 
+    neutrophil recruitment and macrophage recruitment and its combined 
+    recruitment effects. 
     """)
 
     col1, col2 = st.columns(2)
@@ -422,10 +503,8 @@ with discussion_tab:
                 <b>Variable: PNR</b>
             </p>
             <p style="color:#1F2937; line-height:1.6;">
-                Compare simulations with different PNR values while
-                keeping PMR constant. Examine how changes in neutrophil
-                recruitment affect pro-inflammatory mediator levels
-                and the overall inflammatory response.
+                Changes in neutrophil recruitment affect pro-inflammatory 
+                mediator levels and the overall inflammatory response.
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -444,10 +523,8 @@ with discussion_tab:
                 <b>Variable: PMR</b>
             </p>
             <p style="color:#1F2937; line-height:1.6;">
-                Compare simulations with different PMR values while
-                keeping PNR constant. Examine how macrophage recruitment
-                affects apoptotic neutrophil clearance and
-                anti-inflammatory signaling.
+                Changes in macrophage recruitment affects apoptotic neutrophil
+                clearance and anti-inflammatory signaling.
             </p>
         </div>
         """, unsafe_allow_html=True)
@@ -466,9 +543,10 @@ with discussion_tab:
             <b>Variables: PNR and PMR</b>
         </p>
         <p style="color:#1F2937; line-height:1.6;">
-            Explore how different combinations of neutrophil and
-            macrophage recruitment influence the interaction between
-            pro-inflammatory and anti-inflammatory mediators.
+            We looked into how various combinations of neutrophil and macrophage 
+            recruitment along with whether the cytokine signaling is healthy regime or 
+            impaired regime affect the inflammatory response. Together, we worked with 18 
+            unique combinations of these variables.
         </p>
     </div>
     """, unsafe_allow_html=True)
@@ -486,7 +564,7 @@ with discussion_tab:
     investigate three possible patterns of inflammatory behavior.
     """)
 
-    state1, state2, state3 = st.columns(3)
+    state1, state2 = st.columns(2)
 
     with state1:
         st.markdown("""
@@ -500,29 +578,12 @@ with discussion_tab:
             <h3 style="color:#15803D;">Stable / Resolved</h3>
             <p style="color:#1F2937; line-height:1.6;">
                 Inflammatory activity remains low or decreases over
-                time, suggesting that the response is being regulated.
+                time, suggesting that it is resolved. 
             </p>
         </div>
         """, unsafe_allow_html=True)
 
     with state2:
-        st.markdown("""
-        <div style="
-            background:#E8F1FC;
-            border-top:5px solid #2563EB;
-            border-radius:12px;
-            padding:18px;
-            min-height:210px;
-        ">
-            <h3 style="color:#1D4ED8;">Oscillatory</h3>
-            <p style="color:#1F2937; line-height:1.6;">
-                Inflammatory mediator levels fluctuate over time,
-                suggesting repeated changes in inflammatory activity.
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
-
-    with state3:
         st.markdown("""
         <div style="
             background:#F0F5FA;
@@ -534,54 +595,19 @@ with discussion_tab:
             <h3 style="color:#334155;">Chronic</h3>
             <p style="color:#1F2937; line-height:1.6;">
                 Inflammatory activity remains elevated over time,
-                suggesting that the response is not resolving.
+                suggesting that it is chronic (not resolving). 
             </p>
         </div>
         """, unsafe_allow_html=True)
 
-    st.caption(
-        "These are possible patterns to investigate through the simulation, "
-        "not predetermined experimental outcomes."
-    )
-
     st.divider()
 
-    # --------------------------------------------------
-    # 3. KEY TAKEAWAYS
-    # --------------------------------------------------
-
-    st.subheader("3. Key Takeaways")
-
-    st.markdown("""
-    <div style="
-        background:#E8F1FC;
-        border-radius:12px;
-        padding:22px;
-        border-left:5px solid #2563EB;
-    ">
-        <h3 style="color:#1D4ED8;">The central question</h3>
-        <p style="color:#1F2937; font-size:16px; line-height:1.7;">
-            How does the recruitment of different immune cell populations
-            influence inflammatory dynamics, and are changes in PNR or
-            PMR associated with stable, oscillatory, or chronic
-            inflammatory patterns?
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
-
-    st.markdown("""
-    Through these comparisons, we aim to understand how the interaction
-    between neutrophils, macrophages, and inflammatory mediators
-    contributes to the regulation or persistence of inflammation.
-    """)
-
-    st.divider()
 
     # --------------------------------------------------
-    # 4. LIMITATIONS AND FUTURE DIRECTIONS
+    # 3. LIMITATIONS AND FUTURE DIRECTIONS
     # --------------------------------------------------
 
-    st.subheader("4. Limitations & Future Directions")
+    st.subheader("3. Limitations & Future Directions")
 
     limitation_col, future_col = st.columns(2)
 
@@ -595,9 +621,9 @@ with discussion_tab:
         ">
             <h3 style="color:#334155;">Limitations</h3>
             <ul style="color:#1F2937; line-height:1.8;">
-                <li>Simplified representation of inflammation</li>
-                <li>Does not capture every immune cell type</li>
-                <li>Limited representation of biological signaling pathways</li>
+                <li>Differences between the model and real biological systems</li>
+                <li>Macrophages don't die in the paper</li>
+                <li>Neutrophils only release pro-inflammatory mediators and macrophage only release anti-inflammatory mediators</li>
                 <li>Model behavior depends on selected parameters</li>
             </ul>
         </div>
@@ -613,18 +639,12 @@ with discussion_tab:
         ">
             <h3 style="color:#15803D;">Future Directions</h3>
             <ul style="color:#1F2937; line-height:1.8;">
-                <li>Explore additional immune cell interactions</li>
-                <li>Refine model parameters</li>
+                <li>Relate model predictions to experimental data</li>
                 <li>Compare repeated simulation runs</li>
+                <li>Compare more parameter values</li>
                 <li>Investigate consistency across recruitment conditions</li>
             </ul>
         </div>
         """, unsafe_allow_html=True)
 
     st.divider()
-
-    st.caption(
-        "This computational model is a simplified representation of "
-        "inflammatory dynamics and is not intended to reproduce every "
-        "biological process involved in rheumatoid arthritis."
-    )
