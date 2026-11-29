@@ -1,5 +1,3 @@
-# Author: Claude (Anthropic AI assistant), written for the team. AI-generated.
-# Human reviewer: REVIEWER NAME (fill in before submitting)
 """
 Measurements for the inflammation model.
 
