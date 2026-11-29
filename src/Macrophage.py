@@ -391,7 +391,7 @@ class Macrophage:
         # update the macrophage's location
         self.grid.move_agent(self, new_x, new_y)
      
-        def move(self):
+    def move(self):
         """
         Move the macrophage toward apoptotic neutrophils or follow
         the pro-inflammatory mediator gradient.

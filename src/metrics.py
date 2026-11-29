@@ -1,3 +1,5 @@
+# Author: Claude (Anthropic AI assistant), written for the team. AI-generated.
+# Human reviewer: REVIEWER NAME (fill in before submitting)
 """
 Measurements for the inflammation model.
 
@@ -12,15 +14,19 @@ class History:
     """Tick-by-tick record of a Simulation (see Simulation.snapshot)."""
 
     def __init__(self):
+        """Start with empty per-tick lists."""
         self.rows = []
 
     def record(self, simulation):
+        """Append one tick's summary numbers."""
         self.rows.append(simulation.snapshot())
 
     def array(self, key):
+        """Return the recorded series as a numpy array."""
         return np.array([row[key] for row in self.rows])
 
     def __len__(self):
+        """Number of ticks recorded."""
         return len(self.rows)
 
 

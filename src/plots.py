@@ -1,3 +1,5 @@
+# Author: Claude (Anthropic AI assistant), written for the team. AI-generated.
+# Human reviewer: REVIEWER NAME (fill in before submitting)
 """
 Static figures for the report: the two agent-based disease states,
 cell counts, grid snapshots and heat maps.
@@ -16,6 +18,7 @@ INK, INK2, SURF, GRID = "#0b0b0b", "#52514e", "#fcfcfb", "#e4e3df"
 
 
 def style():
+    """Apply the shared matplotlib style used by every figure."""
     plt.rcParams.update({
         "figure.facecolor": SURF, "axes.facecolor": SURF, "savefig.facecolor": SURF,
         "axes.edgecolor": INK2, "axes.labelcolor": INK2, "xtick.color": INK2,
@@ -63,6 +66,7 @@ def fig_three_states(abm, labels, path, titles=None):
 
 # --------------------------------------------------------------------------- cell counts
 def fig_cells(abm, names, path):
+    """Plot neutrophil, apoptotic and macrophage counts over time."""
     fig, axs = plt.subplots(1, len(names), figsize=(4.4 * len(names), 3.8), sharey=True)
     axs = np.atleast_1d(axs)
     for ax, (key, title) in zip(axs, names.items()):
