@@ -1,6 +1,9 @@
 import streamlit as st
 import plotly.graph_objects as go
 import numpy as np
+import os
+
+VIDEO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "videos")
 
 from active_neutrophils import Neutrophil
 from apoptotic_neutrophils import ApoptoticNeutrophil
@@ -27,240 +30,6 @@ def render_population_metrics(sim):
     col2.metric("Apoptotic neutrophils", len(apoptotic))
     col3.metric("Macrophages", len(macrophages))
 
-
-# --------------------------------------------------
-# SPATIAL VISUALIZATION
-# --------------------------------------------------
-
-def create_spatial_figure(sim, view):
-
-    c = sim.environment[0]
-    g = sim.environment[1]
-
-    figure = go.Figure()
-
-    if view == "Overall Inflammation Heatmap":
-
-        net_inflammation = c - g
-
-        figure.add_trace(
-            go.Heatmap(
-                z=net_inflammation,
-                colorscale="RdBu_r",
-                colorbar=dict(title="Net inflammation")
-            )
-        )
-
-    elif view == "Pro-inflammatory Mediator (c)":
-
-        figure.add_trace(
-            go.Heatmap(
-                z=c,
-                colorscale="Reds",
-                colorbar=dict(title="Mediator c")
-            )
-        )
-
-    elif view == "Anti-inflammatory Mediator (g)":
-
-        figure.add_trace(
-            go.Heatmap(
-                z=g,
-                colorscale="Blues",
-                colorbar=dict(title="Mediator g")
-            )
-        )
-
-    figure.update_layout(
-        title=view,
-        xaxis_title="X position",
-        yaxis_title="Y position",
-        height=650,
-        margin={"l": 20, "r": 20, "t": 55, "b": 50}
-    )
-
-    figure.update_yaxes(
-        scaleanchor="x",
-        scaleratio=1
-    )
-
-    return figure
-
-
-def render_spatial_visualization(sim):
-
-    st.subheader("Spatial Distribution")
-
-    view = st.selectbox(
-        "Select visualization",
-        [
-            "Overall Inflammation Heatmap",
-            "Pro-inflammatory Mediator (c)",
-            "Anti-inflammatory Mediator (g)"
-        ]
-    )
-
-    figure = create_spatial_figure(sim, view)
-
-    st.plotly_chart(
-        figure,
-        use_container_width=True
-    )
-
-
-# --------------------------------------------------
-# INFLAMMATION TIME SERIES
-# --------------------------------------------------
-
-def create_inflammation_figure(history):
-
-    figure = go.Figure()
-
-    times = history["time"]
-    mean_c = history["mean_c"]
-    mean_g = history["mean_g"]
-
-    # Pro-inflammatory mediator
-    figure.add_trace(
-        go.Scatter(
-            x=times,
-            y=mean_c,
-            mode="lines",
-            name="Pro-inflammatory c",
-            line={"color": "firebrick", "width": 2.5},
-            hovertemplate=(
-                "Time: %{x}<br>"
-                "Mean c: %{y:.5f}"
-                "<extra></extra>"
-            )
-        )
-    )
-
-    # Anti-inflammatory mediator
-    figure.add_trace(
-        go.Scatter(
-            x=times,
-            y=mean_g,
-            mode="lines",
-            name="Anti-inflammatory g",
-            line={"color": "royalblue", "width": 2.5},
-            hovertemplate=(
-                "Time: %{x}<br>"
-                "Mean g: %{y:.5f}"
-                "<extra></extra>"
-            )
-        )
-    )
-
-    # Add hoverable lifespan labels directly on the graph.
-    # These are informational markers, not simulation data.
-    if times:
-
-        x_start = times[0]
-        x_end = times[-1]
-
-        x_range = max(x_end - x_start, 1)
-
-        current_max = max(
-            max(mean_c, default=0),
-            max(mean_g, default=0),
-            0.001
-        )
-
-        label_y = current_max * 1.18
-
-        figure.add_trace(
-            go.Scatter(
-                x=[
-                    x_start + x_range * 0.20,
-                    x_start + x_range * 0.65
-                ],
-                y=[label_y, label_y],
-                mode="markers+text",
-                text=[
-                    "Neutrophil lifespan ⓘ",
-                    "Macrophage lifespan ⓘ"
-                ],
-                textposition="top center",
-                marker={
-                    "size": 9,
-                    "color": ["firebrick", "royalblue"],
-                    "symbol": "circle"
-                },
-                name="Cell lifespan information",
-                showlegend=False,
-                customdata=[
-                    ["60–1,440 simulation ticks"],
-                    ["24 hours–60 days (paper reference range)"]
-                ],
-                hovertemplate=(
-                    "<b>%{text}</b><br>"
-                    "%{customdata[0]}"
-                    "<extra></extra>"
-                )
-            )
-        )
-
-        figure.update_yaxes(
-            range=[0, label_y * 1.25]
-        )
-
-    figure.update_layout(
-        title="Inflammatory Mediator Concentrations Over Time",
-        xaxis_title="Simulation time (ticks)",
-        yaxis_title="Mean mediator concentration",
-        height=450,
-        hovermode="closest",
-        legend={"orientation": "h"},
-        margin={"l": 50, "r": 30, "t": 75, "b": 50}
-    )
-
-    figure.update_xaxes(
-        tickmode="linear",
-        tick0=0,
-        dtick=1
-    )
-
-        # Improve spacing and prevent overlapping labels
-    figure.update_layout(
-        margin=dict(l=70, r=30, t=100, b=100),
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.12,
-            xanchor="center",
-            x=0.5
-        )
-    )
-
-    # Show fewer x-axis labels while keeping tick values as integers
-    figure.update_xaxes(
-        title_text="Simulation time (ticks)",
-        tickmode="auto",
-        nticks=8,
-        tickformat="d",
-        automargin=True
-    )
-
-    return figure
-
-
-def render_inflammation_graph(history):
-
-    st.subheader("Inflammatory Dynamics")
-
-    figure = create_inflammation_figure(history)
-
-    st.plotly_chart(
-        figure,
-        use_container_width=True
-    )
-
-    st.caption(
-        "Hover over the lifespan labels on the graph for cell lifespan "
-        "information. Concentration curves show the mean c and g values "
-        "across the environment."
-    )
 
 
 # --------------------------------------------------
@@ -430,3 +199,24 @@ def render_recruitment_movement_timeline():
 
     st.plotly_chart(figure, use_container_width=True)
 
+# --------------------------------------------------
+# SIMULATION VIDEO
+# --------------------------------------------------
+
+def render_simulation_video(regime, pnr, pmr):
+
+    st.subheader("Simulation Video")
+
+    st.write(f"Cytokine regime: {regime}")
+    st.write(f"PNR: {pnr:.2f}")
+    st.write(f"PMR: {pmr:.2f}")
+
+    path = os.path.join(
+        VIDEO_DIR,
+        f"{regime.lower()}_pnr{pnr:.2f}_pmr{pmr:.2f}.mp4"
+    )
+
+    if os.path.exists(path):
+        st.video(path)
+    else:
+        st.warning("Video not generated yet for this combination.")

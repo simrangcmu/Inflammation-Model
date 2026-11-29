@@ -1,7 +1,7 @@
 import numpy as np
 from unittest.mock import patch
 
-from simulation import Simulation
+from simulation import simulation as Simulation
 from active_neutrophils import Neutrophil
 from apoptotic_neutrophils import ApoptoticNeutrophil
 from macrophage import Macrophage

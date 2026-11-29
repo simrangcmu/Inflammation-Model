@@ -101,6 +101,7 @@ def render_controls(create_simulation):
         "PNR — Neutrophil Recruitment Probability",
         options=PNR_VALUES,
         value=0.02,
+        key="pnr",
         format_func=lambda x: f"{x:.2f}",
         help="Controls the probability of recruiting neutrophils."
     )
@@ -120,6 +121,7 @@ def render_controls(create_simulation):
         "PMR — Macrophage Recruitment Probability",
         options=PMR_VALUES,
         value=0.04,
+        key="pmr",
         format_func=lambda x: f"{x:.2f}",
         help="Controls the probability of recruiting macrophages."
     )

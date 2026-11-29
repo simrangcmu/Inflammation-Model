@@ -1,6 +1,5 @@
 
 import streamlit as st
-import plotly.graph_objects as go
 
 import sys
 import os
@@ -11,10 +10,9 @@ from simulation import simulation
 
 from visualizations import (
     render_population_metrics,
-    render_spatial_visualization,
-    render_inflammation_graph,
     render_inflammation_state,
-    render_recruitment_movement_timeline
+    render_recruitment_movement_timeline,
+    render_simulation_video
 )
 
 from controls import (
@@ -434,29 +432,24 @@ with simulation_tab:
 
     with visualization_column:
 
-        # Population metrics
+    # Population metrics
         render_population_metrics(sim)
 
         st.divider()
 
-        # Spatial map and time-series graph
-        spatial_column, graph_column = st.columns(2)
+    # Current inflammation state
+        render_inflammation_state(
+            st.session_state.inflammation_history
+        )
 
-        with spatial_column:
+        st.divider()
 
-            render_spatial_visualization(sim)
-
-        with graph_column:
-
-            render_inflammation_state(
-                st.session_state.inflammation_history
-            )
-
-            render_inflammation_graph(
-                st.session_state.inflammation_history
-            )
-
-
+    # Simulation video
+        render_simulation_video(
+            st.session_state.cytokine_regime,
+            st.session_state.pnr,
+            st.session_state.pmr
+        )
 # ==================================================
 # TAB 3: DISCUSSION & TAKEAWAYS
 # ==================================================
