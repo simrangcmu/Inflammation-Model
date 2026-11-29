@@ -391,7 +391,7 @@ class Macrophage:
         # update the macrophage's location
         self.grid.move_agent(self, new_x, new_y)
      
-    def move(self):
+        def move(self):
         """
         Move the macrophage toward apoptotic neutrophils or follow
         the pro-inflammatory mediator gradient.
@@ -423,7 +423,8 @@ class Macrophage:
             elif dy < -self.grid.height / 2:
                 dy += self.grid.height
     
-            self.prev_move = (dx, dy)
+            # store the direction as an index into DIRECTIONS (calculate_memory_probabilities expects an int)
+            self.prev_move = DIRECTIONS.index((dx, dy))                      # <-- FIX 1
             self.grid.move_agent(self, target_x, target_y)
     
         # Otherwise, check whether pro-inflammatory mediators are present in neighboring locations
@@ -440,17 +441,17 @@ class Macrophage:
             if total_c == 0:
                 target_x, target_y = random.choice(neighbors)
     
-                self.prev_move = (
-                    target_x - x,
-                    target_y - y
-                )
+                # direction of this step as an index into DIRECTIONS, correcting for the periodic boundary
+                dx, dy = target_x - x, target_y - y                          # <-- FIX 2 (4 lines)
+                dx -= self.grid.width * round(dx / self.grid.width)
+                dy -= self.grid.height * round(dy / self.grid.height)
+                self.prev_move = DIRECTIONS.index((dx, dy))
     
                 self.grid.move_agent(self, target_x, target_y)
     
             # Otherwise, follow move chemotactically 
             else:
                 self.move_chemotactically()
-
  
     def check_departure(self):
         """
