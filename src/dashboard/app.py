@@ -9,8 +9,6 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from simulation import simulation
 
 from visualizations import (
-    render_population_metrics,
-    render_inflammation_state,
     render_recruitment_movement_timeline,
     render_simulation_video
 )
@@ -422,27 +420,12 @@ with simulation_tab:
 
     st.header("Interactive Simulation")
 
-    control_column, visualization_column = st.columns([1, 4])
+    control_column, gap_column, visualization_column = st.columns([1, 0.3, 4])
 
     with control_column:
-
         sim = render_controls(create_simulation)
 
-        st.metric("Simulation time", f"{sim.time} ticks")
-
     with visualization_column:
-
-    # Population metrics
-        render_population_metrics(sim)
-
-        st.divider()
-
-    # Current inflammation state
-        render_inflammation_state(
-            st.session_state.inflammation_history
-        )
-
-        st.divider()
 
     # Simulation video
         render_simulation_video(

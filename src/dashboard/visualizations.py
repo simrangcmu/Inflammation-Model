@@ -3,94 +3,11 @@ import plotly.graph_objects as go
 import numpy as np
 import os
 
-VIDEO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "videos")
-
-from active_neutrophils import Neutrophil
-from apoptotic_neutrophils import ApoptoticNeutrophil
-from macrophage import Macrophage
+VIDEO_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "output")
+)
 
 
-# --------------------------------------------------
-# POPULATION METRICS
-# --------------------------------------------------
-
-def render_population_metrics(sim):
-
-    active = sim.grid.get_agents_by_type(Neutrophil)
-
-    apoptotic = sim.grid.get_agents_by_type(
-        ApoptoticNeutrophil
-    )
-
-    macrophages = sim.grid.get_agents_by_type(Macrophage)
-
-    col1, col2, col3 = st.columns(3)
-
-    col1.metric("Active neutrophils", len(active))
-    col2.metric("Apoptotic neutrophils", len(apoptotic))
-    col3.metric("Macrophages", len(macrophages))
-
-
-
-# --------------------------------------------------
-# INFLAMMATION STATE
-# --------------------------------------------------
-
-def render_inflammation_state(history):
-    st.subheader("Inflammation State")
-
-    c_values = history["mean_c"]
-    g_values = history["mean_g"]
-
-    if len(c_values) < 20:
-        st.info("Run the simulation for more ticks to determine the inflammation state.")
-        return
-
-    # Examine the most recent 20 simulation observations
-    recent_c = np.array(c_values[-20:])
-    recent_g = np.array(g_values[-20:])
-
-    # Calculate the average concentrations
-    mean_c = np.mean(recent_c)
-    mean_g = np.mean(recent_g)
-
-    # Measure how much pro-inflammatory concentration changes
-    variation_c = np.std(recent_c)
-
-    # Determine the current state
-    if variation_c > 0.1 * abs(mean_c):
-        state = "Oscillatory"
-    elif mean_c > 0.4 and mean_g < mean_c:
-        state = "Chronic"
-    else:
-        state = "Stable / Resolved"
-
-    # Assign a color to each state
-    state_colors = {
-        "Stable / Resolved": "#22C55E",
-        "Oscillatory": "#F59E0B",
-        "Chronic": "#EF4444"
-    }
-
-    color = state_colors[state]
-
-    st.markdown(
-        f"""
-        <div style="display:flex; align-items:center; gap:9px;">
-            <span style="
-                height:12px;
-                width:12px;
-                background-color:{color};
-                border-radius:50%;
-                display:inline-block;
-            "></span>
-            <span style="font-size:16px; font-weight:600;">
-                {state}
-            </span>
-        </div>
-        """,
-        unsafe_allow_html=True
-    )
 
 def render_recruitment_movement_timeline():
 
@@ -206,15 +123,17 @@ def render_recruitment_movement_timeline():
 def render_simulation_video(regime, pnr, pmr):
 
     st.subheader("Simulation Video")
-
+    st.write("Video Length: 4000 ticks")
     st.write(f"Cytokine regime: {regime}")
-    st.write(f"PNR: {pnr:.2f}")
+    st.write(f"PNR: {pnr:.3f}")
     st.write(f"PMR: {pmr:.2f}")
 
     path = os.path.join(
         VIDEO_DIR,
-        f"{regime.lower()}_pnr{pnr:.2f}_pmr{pmr:.2f}.mp4"
+        f"{regime.lower()}_pnr{pnr:g}_pmr{pmr:g}.mp4"
     )
+
+    st.markdown("<div style='height: 20px;'></div>", unsafe_allow_html=True)
 
     if os.path.exists(path):
         st.video(path)

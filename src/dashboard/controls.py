@@ -7,10 +7,8 @@ import numpy as np
 # SIMULATION SETTINGS
 # --------------------------------------------------
 
-MAX_TICKS = 12000
-
-PNR_VALUES = [0.01, 0.02, 0.04]
-PMR_VALUES = [0.01, 0.04, 0.16]
+PNR_VALUES = [0.005, 0.01, 0.02]
+PMR_VALUES = [0.01, 0.02, 0.04]
 
 
 # --------------------------------------------------
@@ -66,9 +64,9 @@ def get_parameter_label(value, baseline):
     if value == baseline:
         return "Baseline"
     elif value < baseline:
-        return "power of 0 decrease"
+        return "Below baseline"
     else:
-        return "power of 2 increase"
+        return "Above baseline"
 
 
 # --------------------------------------------------
@@ -76,7 +74,7 @@ def get_parameter_label(value, baseline):
 # --------------------------------------------------
 
 def render_controls(create_simulation):
-    """Display parameter sliders and simulation controls."""
+    """Display cytokine regime and recruitment parameter controls."""
 
     st.subheader("Simulation Parameters")
 
@@ -102,13 +100,13 @@ def render_controls(create_simulation):
         options=PNR_VALUES,
         value=0.02,
         key="pnr",
-        format_func=lambda x: f"{x:.2f}",
+        format_func=lambda x: f"{x:.3f}",
         help="Controls the probability of recruiting neutrophils."
     )
 
     pnr_label = get_parameter_label(pnr, 0.02)
 
-    st.metric("Selected PNR", f"{pnr:.2f}")
+    st.metric("Selected PNR", f"{pnr:.3f}")
     st.caption(pnr_label)
 
     st.divider()
@@ -145,97 +143,5 @@ def render_controls(create_simulation):
         )
 
         reset_history(st.session_state.simulation)
-
-        sim = st.session_state.simulation
-
-    st.divider()
-
-    # ----------------------------------------------
-    # SIMULATION TIME
-    # ----------------------------------------------
-
-    st.subheader("Simulation Progress")
-
-    st.metric(
-        "Simulation time",
-        f"{sim.time:,} / {MAX_TICKS:,} ticks"
-    )
-
-    # ----------------------------------------------
-    # START AND RESET BUTTONS
-    # ----------------------------------------------
-
-    st.subheader("Simulation Controls")
-
-    # Style Start and Reset buttons
-    st.markdown("""
-    <style>
-    div.stButton > button {
-        min-height: 50px;
-        font-size: 16px;
-        font-weight: 600;
-    }
-    </style>
-    """, unsafe_allow_html=True)
-
-    col1, col2 = st.columns(2)
-
-    with col1:
-        start_clicked = st.button(
-        "Start",
-        use_container_width=True,
-        type="primary",
-        disabled=sim.time >= MAX_TICKS
-    )
-
-    with col2:
-        reset_clicked = st.button(
-        "Reset",
-        use_container_width=True
-    )
-
-    # ----------------------------------------------
-    # START SIMULATION
-    # ----------------------------------------------
-
-    if start_clicked:
-
-        remaining_ticks = MAX_TICKS - sim.time
-
-        progress_bar = st.progress(0)
-        status_text = st.empty()
-
-        for tick in range(remaining_ticks):
-
-            sim.step()
-            record_inflammation(sim)
-
-            if (tick + 1) % 100 == 0 or tick + 1 == remaining_ticks:
-
-                progress = (tick + 1) / remaining_ticks
-
-                progress_bar.progress(progress)
-
-                status_text.text(
-                    f"Running simulation: {sim.time:,} / "
-                    f"{MAX_TICKS:,} ticks"
-                )
-
-        status_text.success("Simulation completed!")
-
-    # ----------------------------------------------
-    # RESET SIMULATION
-    # ----------------------------------------------
-
-    if reset_clicked:
-
-        st.session_state.simulation = create_simulation(
-            pnr=pnr,
-            pmr=pmr
-        )
-
-        reset_history(st.session_state.simulation)
-
-        st.rerun()
 
     return st.session_state.simulation
