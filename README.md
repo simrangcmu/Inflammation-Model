@@ -107,11 +107,16 @@ Flow: `main.py` / `sweep.py` -> `abm_runner.run()` -> `simulation.step()` -> tim
 
 ## 7. Authorship and AI use
 
-The model files (simulation, grid, environment, the three agent files) and the
-dashboard and their tests were written by team members (see the git history). `main.py`, `abm_runner.py`, `metrics.py`,
-`plots.py`, `video.py`, `sweep.py`, `dashboard/video_tab.py`, two new test files and this README were written with Claude
-(Anthropic's AI assistant) and reviewed by the team. Claude also made two small edits to team files: the `prev_move` fix in
-`macrophage.py` and a speed-up in `active_neutrophils.py`. 
+macrophage.py, active_neutrophil.py, apoptotic_neutrophil.py, grid.py, and environment.py were all written by team members and verified by AI to catch bugs. 
+
+The dashboard written using AI assistance to understand more about UX/UI design, then verified by team members. 
+
+main.py, abm_runner.py, metrics.py, plots.py, video.py, sweep.py were developed by team members (pseudocode and 70% of written code) and then finished and verified using AI assistance. Two new test files and this README were written with AI assistance and verified by Claude. 
+
+ 
+
+Claude also suggested two small edits to team files: the prev_move fix in
+macrophage.py and a speed-up in active_neutrophils.py. 
 
 ## 8. References
 
