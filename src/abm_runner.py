@@ -1,26 +1,5 @@
-"""
-Run the group's object-based model and record it for the figures and videos.
 
-The model itself is the group's code, unchanged in its rules:
-    simulation.py            the tick loop, recruitment of neutrophils and macrophages, the PDE updates
-    grid.py                  the periodic 100 x 100 grid that holds the agents
-    environment.py           the pro- (c) and anti-inflammatory (g) fields and the damaged disc
-    active_neutrophils.py    neutrophils (chemotaxis, release of c, lifespan)
-    apoptotic_neutrophils.py apoptotic cells (necrosis releases c)
-    macrophage.py            macrophages (phagocytosis, activation, release of g, leaving)
-
-This file only builds a `simulation` from a few named settings, steps it, and writes down what it
-sees each tick (mean c and g, cell counts) and, every `snap_every` ticks, the fields and cell positions.
-The recorded dictionaries have the keys that metrics.py, plots.py and video.py read.
-
-    from abm_runner import run
-    rec, snaps = run("healthy", p_nr=0.02, p_mr=0.04, ticks=12000, seed=0, snap_every=20)
-
-Time scale: one tick is taken as about one minute (1440 ticks = 1 day), read off the neutrophil
-lifespans (60 to 1440 ticks). This is our assumption, not a value stated in Bayani et al. 2020.
-"""
 import random
-
 import numpy as np
 
 from active_neutrophils import Neutrophil
@@ -36,18 +15,16 @@ CHEMOTAXIS = {
     "impaired": dict(k=8.0, sigma=1.2),
 }
 
-# named runs used by main.py and the dashboard: Table 1 recruitment, the paper's two chemotaxis settings,
-# and a lower neutrophil recruitment rate
-SCENARIOS = {
-    "healthy": dict(chemotaxis="healthy", p_nr=0.02, p_mr=0.04),
-    "impaired": dict(chemotaxis="impaired", p_nr=0.02, p_mr=0.04),
-    "low_pnr": dict(chemotaxis="healthy", p_nr=0.005, p_mr=0.04),
-}
-LABELS = {
-    "healthy": "Healthy chemotaxis (k = 80, sigma = 1.0), p_nr = 0.02, p_mr = 0.04",
-    "impaired": "Impaired neutrophil chemotaxis (k = 8, sigma = 1.2), p_nr = 0.02, p_mr = 0.04",
-    "low_pnr": "Healthy chemotaxis, lower neutrophil recruitment (p_nr = 0.005), p_mr = 0.04",
-}
+def tag(chemotaxis, p_nr, p_mr):
+    """File-name tag for one parameter set, e.g. healthy_pnr0.005_pmr0.04."""
+    return f"{chemotaxis}_pnr{p_nr}_pmr{p_mr}"
+
+
+def describe(chemotaxis, p_nr, p_mr):
+    """Plain-text title for one parameter set (used in figure and video titles)."""
+    k = CHEMOTAXIS[chemotaxis]
+    return f"{chemotaxis.capitalize()} chemotaxis (k = {k['k']:g}, sigma = {k['sigma']:g}), p_nr = {p_nr}, p_mr = {p_mr}"
+
 
 KEYS = ("c", "g", "cmax", "N", "A", "M", "Mact")
 
