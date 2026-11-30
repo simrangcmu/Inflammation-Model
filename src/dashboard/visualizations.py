@@ -8,34 +8,32 @@ VIDEO_DIR = os.path.abspath(
 )
 
 
-
+#create the timeline that shows recruitment and movement schedule (this is used in the dashboard)
 def render_recruitment_movement_timeline():
 
     st.markdown("**Recruitment and movement schedule**")
 
-    # Simulation ticks shown on the timeline
+    # show the ticks on the timeline
     ticks = list(range(14))
 
-    # Recruitment occurs at these ticks
+    # neutrophils recruitment happen every 2 ticks, for macrophage it's every 5 ticks
     neutrophil_recruitment = list(range(0, 14, 2))
     macrophage_recruitment = list(range(0, 14, 5))
 
-    # Smooth curves illustrating movement frequency
     x = np.linspace(0, 13, 1000)
 
-    # Neutrophils move twice per tick
+    # Neutrophils move twice per tick (movement)
     neutrophil_movement = (
         1.15 + 0.18 * np.sin(2 * np.pi * 2 * x)
     )
 
-    # Macrophages move once per tick
+    # Macrophages move once per tick (movement)
     macrophage_movement = (
         0.45 + 0.18 * np.sin(2 * np.pi * x)
     )
 
     figure = go.Figure()
 
-    # Neutrophil recruitment markers
     figure.add_trace(go.Scatter(
         x=neutrophil_recruitment,
         y=[2.65] * len(neutrophil_recruitment),
@@ -48,7 +46,6 @@ def render_recruitment_movement_timeline():
         )
     ))
 
-    # Macrophage recruitment markers
     figure.add_trace(go.Scatter(
         x=macrophage_recruitment,
         y=[2.15] * len(macrophage_recruitment),
@@ -61,7 +58,6 @@ def render_recruitment_movement_timeline():
         )
     ))
 
-    # Neutrophil movement curve
     figure.add_trace(go.Scatter(
         x=x,
         y=neutrophil_movement,
@@ -70,7 +66,6 @@ def render_recruitment_movement_timeline():
         line=dict(color="#4385C5", width=2)
     ))
 
-    # Macrophage movement curve
     figure.add_trace(go.Scatter(
         x=x,
         y=macrophage_movement,
@@ -116,9 +111,7 @@ def render_recruitment_movement_timeline():
 
     st.plotly_chart(figure, use_container_width=True)
 
-# --------------------------------------------------
-# SIMULATION VIDEO
-# --------------------------------------------------
+#this creates the simulation video based on the selected parameters
 
 def render_simulation_video(regime, pnr, pmr):
 
