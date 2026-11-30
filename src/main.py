@@ -7,7 +7,7 @@ Run the whole project on the group's object-based model.
 """
 import argparse, json, multiprocessing as mp, os, time
 import numpy as np
-
+import pandas as pd
 import abm_runner, plots, video
 from abm_runner import CHEMOTAXIS, describe, tag
 from metrics import classify_state
@@ -96,8 +96,10 @@ def main():
             video.render_scenario(os.path.join(args.out, f"video_{name}.mp4"),
                                   snaps[name], recs[name], titles[name], fps=args.fps)
 
-    np.savez_compressed(os.path.join(args.out, "abm_time_series.npz"),
-                        **{f"{n}_{k}": v for n, r in recs.items() for k, v in r.items()})
+       # every run's per-tick numbers in one table (opens in Excel): run, tick, c, g, cmax, N, A, M, Mact
+    rows = [pd.DataFrame({"run": n, "tick": np.arange(len(r["c"])), **r}) for n, r in recs.items()]
+    pd.concat(rows).to_csv(os.path.join(args.out, "time_series.csv"), index=False)
+
     with open(os.path.join(args.out, "results.json"), "w") as f:
         json.dump({"ticks": args.ticks, "seed": args.seed, "classification": table}, f, indent=2, default=float)
     write_summary(os.path.join(args.out, "summary.md"), args, table, recs)
@@ -106,9 +108,19 @@ def main():
 
 
 def write_summary(path, args, table, recs):
-    """Write summary.md: one row per run with outcome, clear tick and end-state cell counts."""
-    # (builds two markdown tables: outcomes, then end state of each run, and writes them to `path`)
-    ...
+    """Write summary.md: one row per scenario with outcome, clear tick and cell peaks."""
+    lines = ["# Run summary", "", f"{args.ticks} ticks, seed {args.seed}.", "",
+             "## Outcomes (metrics.classify_state; clear tick = first tick with mean c below 0.01)", "",
+             "| scenario | classified | clear tick | tail mean | relative swing |", "|---|---|---|---|---|"]
+    for r in table:
+        lines.append(f"| {r['scenario']} | {r['classified']} | {r['clear_tick']} | {r['tail_mean']:.4g} | {r['relative_swing']:.3g} |")
+    lines += ["", "## End state of each run", "",
+              "| scenario | neutrophils | apoptotic | macrophages | activated | mean c | mean g |", "|---|---|---|---|---|---|---|"]
+    for n, r in recs.items():
+        lines.append(f"| {n} | {r['N'][-1]:.0f} | {r['A'][-1]:.0f} | {r['M'][-1]:.0f} | {r['Mact'][-1]:.0f} | "
+                     f"{r['c'][-1]:.4f} | {r['g'][-1]:.5f} |")
+    with open(path, "w") as f:
+        f.write("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":
