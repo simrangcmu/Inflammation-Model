@@ -107,7 +107,7 @@ Flow: `main.py` / `sweep.py` -> `abm_runner.run()` -> `simulation.step()` -> tim
 
 ## 7. Authorship and AI use
 
-Every code file carries an author line. The model files (simulation, grid, environment, the three agent files) and the
+The model files (simulation, grid, environment, the three agent files) and the
 dashboard and their tests were written by team members (see the git history). `main.py`, `abm_runner.py`, `metrics.py`,
 `plots.py`, `video.py`, `sweep.py`, `dashboard/video_tab.py`, two new test files and this README were written with Claude
 (Anthropic's AI assistant) and reviewed by the team. Claude also made two small edits to team files: the `prev_move` fix in
