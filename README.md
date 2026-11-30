@@ -102,7 +102,6 @@ Flow: `main.py` / `sweep.py` -> `abm_runner.run()` -> `simulation.step()` -> tim
 - The paper does not state the order in which agents are updated; this can change outcomes.
 - Neutrophil recruitment scans the grid row by row and stops at the cap, which favours low rows when the cap is reached.
 - "Resolved" depends on the run length, and the time scale is assumed.
-- `tests/test_simulation.py` imports a class name that does not exist (it was like this before); skip it.
 - The model describes days after an injury, not the months or years of rheumatoid arthritis.
 
 ## 7. Authorship and AI use
