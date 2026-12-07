@@ -1,9 +1,6 @@
-# InflammaTrio_02601
-Programming Project Repo for team InflammaTrio
+# Spatial Agent-Based Model of Inflammation Resolution
 
-# InflammaTrio: spatial agent-based model of inflammation resolution
-
-Course project for 02-601 Programming for Scientists (team InflammaTrio).
+Programming Project Repository for 02-601 Programming for Scientists
 
 ## 1. Scientific problem
 
@@ -13,8 +10,8 @@ time they burst and release more pro-inflammatory signal, so inflammation can fa
 rheumatoid arthritis). Bayani et al. (2020) showed with an agent-based model that *where* cells are matters: macrophages
 must physically reach apoptotic neutrophils before those burst.
 
-We reimplement this model in Python with our own classes and ask: **how do neutrophil chemotaxis and the recruitment
-probabilities of neutrophils (p_nr) and macrophages (p_mr) change whether and how fast inflammation resolves?**
+We reimplement this model in Python with our own classes and modularized functions to ask: 
+**how do neutrophil chemotaxis and the recruitment probabilities of neutrophils (p_nr) and macrophages (p_mr) change whether and how fast inflammation resolves?**
 
 ## 2. Model and theory
 
@@ -54,7 +51,7 @@ Your own parameters (all from inside `src/`):
     python sweep.py --pnr 0.005 0.02 --pmr 0.04 --chemotaxis healthy impaired     # a small grid
     python sweep.py --plot-only                                                    # redraw the summary figure
 
-Or from Python:
+Or directly from Python:
 
     from abm_runner import run
     rec, snaps = run("healthy", p_nr=0.005, p_mr=0.04, ticks=4000, seed=0, snap_every=20)
@@ -102,7 +99,7 @@ Flow: `main.py` / `sweep.py` -> `abm_runner.run()` -> `simulation.step()` -> tim
 - The paper does not state the order in which agents are updated; this can change outcomes.
 - Neutrophil recruitment scans the grid row by row and stops at the cap, which favours low rows when the cap is reached.
 - "Resolved" depends on the run length, and the time scale is assumed.
-- The model describes days after an injury, not the months or years of rheumatoid arthritis.
+- The model describes days after an injury, not the months or years of chronic inflammatory conditions.
 
 ## 7. Authorship and AI use
 
@@ -113,7 +110,6 @@ The dashboard written using AI assistance to understand more about UX/UI design,
 main.py, abm_runner.py, metrics.py, plots.py, video.py, sweep.py were developed by team members (pseudocode and 70% of written code) and then finished and verified using AI assistance. Two new test files and this README were written with AI assistance and verified by Claude. 
 
  
-
 Claude also suggested two small edits to team files: the prev_move fix in
 macrophage.py and a speed-up in active_neutrophils.py. 
 
@@ -124,3 +120,9 @@ macrophage.py and a speed-up in active_neutrophils.py.
   https://doi.org/10.1371/journal.pcbi.1008413
 
 No external datasets are used.
+
+Fix: 
+- introductory paragraph about biological context for a non scentific user 
+- dasbhoard - results section (we need to write about how the data is imported through the files into the dashboard)
+- how a user can see the dasbhoard (what are they looking at)
+- packages
