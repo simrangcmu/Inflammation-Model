@@ -41,7 +41,9 @@ def fig_three_states(abm, labels, path, titles=None):
     Rows: pro-inflammatory level, anti-inflammatory level, phase plane.
     """
     names = list(abm)
+    
     # 3 rows x one column per run; the figure gets wider as runs are added
+    
     fig, axs = plt.subplots(3, len(names), figsize=(4.6 * len(names), 9.2), squeeze=False)
     for j, name in enumerate(names):
         rec = abm[name]
@@ -51,15 +53,32 @@ def fig_three_states(abm, labels, path, titles=None):
         axs[2, j].plot(rec["c"], rec["g"], color=INK, lw=1.4)   # row 3: phase plane (g against c; time is the path)
         axs[2, j].plot(rec["c"][0], rec["g"][0], "o", mfc=SURF, mec=INK, ms=7, zorder=5)    # open dot = start
         axs[2, j].plot(rec["c"][-1], rec["g"][-1], "o", color=INK, ms=7, zorder=5)          # filled dot = end
+        
         # y labels only on the first column, so the repeated columns stay uncluttered
-        axs[0, j].set_ylabel("mean c  (pro-inflammatory)" if j == 0 else "")
-        axs[1, j].set_ylabel("mean g  (anti-inflammatory)" if j == 0 else "")
+        if j == 0:
+            # first column only, so the repeated columns stay uncluttered
+            axs[0, j].set_ylabel("mean c  (pro-inflammatory)")
+            axs[1, j].set_ylabel("mean g  (anti-inflammatory)")
+            axs[2, j].set_ylabel("mean g")
+        else:
+            axs[0, j].set_ylabel("")
+            axs[1, j].set_ylabel("")
+            axs[2, j].set_ylabel("")
+    
         axs[1, j].set_xlabel("time (ticks)")
         axs[0, j].set_xlabel("time (ticks)")
         axs[2, j].set_xlabel("mean c")
-        axs[2, j].set_ylabel("mean g" if j == 0 else "")
-        # column title: the run's description (or its name) and its resolved / chronic label
-        axs[0, j].set_title(f"{(titles or {}).get(name, name)}\n{labels[name]}", fontsize=9.5)
+        
+        
+    # column title: the run's description (or its name) and its resolved / chronic label
+    if titles is not None and name in titles:
+        # use the title that was given for this run
+        run_title = titles[name]       
+    else:
+        # no titles, or none for this run then use the run's name
+        run_title = name               
+    axs[0, j].set_title(f"{run_title}\n{labels[name]}", fontsize=9.5)
+
     fig.suptitle("Mean pro- (c) and anti-inflammatory (g) levels in the agent-based model\n(open dot = start, filled dot = end)",
                  fontsize=10.5, color=INK2, y=0.995)
     plt.tight_layout(rect=(0, 0, 1, 0.95))    # leave room at the top for the overall title
@@ -70,9 +89,14 @@ def fig_three_states(abm, labels, path, titles=None):
 # cell counts
 def fig_cells(abm, names, path):
     """Plot neutrophil, apoptotic and macrophage counts over time."""
+    
     # one panel per run, all sharing the same y axis so the runs can be compared directly
     fig, axs = plt.subplots(1, len(names), figsize=(4.4 * len(names), 3.8), sharey=True)
-    axs = np.atleast_1d(axs)     # a single run gives one axis, not a list; make it a list
+    
+    # one panel comes back as a single axis then put it in a list
+    if len(names) == 1:
+        axs = [axs]           
+    
     for ax, (key, title) in zip(axs, names.items()):
         rec = abm[key]
         T = np.arange(len(rec["N"]))
@@ -127,8 +151,10 @@ def fig_heatmaps(snaps_by_name, titles, times, path):
     """Heat maps of the mediator fields on the 100 x 100 grid (no agents drawn).
     For each scenario: top row c (pro-inflammatory), bottom row g (anti-inflammatory),
     one linear colour scale per row so the columns can be compared in time."""
+
     names = list(snaps_by_name)
     nt = len(times)
+
     # two rows (c and g) for every run, one column for every requested time
     fig, axs = plt.subplots(2 * len(names), nt, figsize=(2.7 * nt + 0.9, 2.65 * 2 * len(names)), squeeze=False)
     for i, name in enumerate(names):
@@ -141,7 +167,13 @@ def fig_heatmaps(snaps_by_name, titles, times, path):
             row = 2 * i + r          # c goes in the run's first row, g in its second
             # one colour scale for the whole row (its highest value over the chosen times),
             # so brightness is comparable from column to column
-            vmax = max(float(s[key].max()) for s in chosen) or 1e-6
+            
+            
+            vmax = max(float(s[key].max()) for s in chosen)
+            if vmax == 0:
+                # an all-zero field would make an empty colour scale
+                vmax = 1e-6           
+            
             for j, s in enumerate(chosen):
                 ax = axs[row, j]
                 ax.grid(False)

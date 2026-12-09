@@ -1,20 +1,14 @@
 """
 Run the whole project on the group's object-based model.
 
-    python src/main.py             # Table 1 baseline, 12000 ticks, figures, video (slow)
-    python src/main.py --quick     # 1500 ticks, short test of the whole pipeline
-    python src/main.py --chemotaxis healthy impaired --pnr 0.005 0.02 --pmr 0.04
 
 What it does
-  1. simulates the model for every combination of the chosen chemotaxis settings, p_nr values and p_mr values
+  1. simulates the model for input (chemotaxis settings, p_nr values and p_mr values)
   2. labels each run resolved or chronic (metrics.classify_state) and finds when mean c clears
   3. writes figures, one mp4 per run, a per-tick table (time_series.csv), results.json and summary.md to outputs/
 """
-import argparse
-import json
-import multiprocessing as mp   # runs several parameter sets at the same time, one per CPU core
+import sys
 import os
-import time
 
 import numpy as np
 import pandas as pd
@@ -31,126 +25,115 @@ ROOT = os.path.dirname(HERE)
 DEFAULT_TICKS = 4000   # one tick = 1 minute in the paper, so 12000 ticks is about 8.3 days
 
 
-def _run_one(job):
-    """Run one parameter set (or load its checkpoint); returns (name, records, snapshots)."""
-    name, params, ticks, seed, snap_every = job
-    import pickle
-    # each finished run is saved in outputs/checkpoints so a stopped job does not lose it
-    ck = os.path.join(ROOT, "outputs", "checkpoints")
-    os.makedirs(ck, exist_ok=True)
-    # the file name holds everything that changes the result, so a different setting never reuses an old file
-    path = os.path.join(ck, f"{name}_{ticks}_{seed}_{snap_every}.pkl")
-    if os.path.exists(path):                      # finished earlier: reuse it
-        with open(path, "rb") as f:
-            rec, snaps = pickle.load(f)
-        print(f"  loaded {name} from checkpoint", flush=True)
-        return name, rec, snaps
-    t0 = time.time()
-    # the actual simulation: rec holds per-tick numbers, snaps holds the grids and cell positions for videos
-    rec, snaps = abm_runner.run(ticks=ticks, seed=seed, snap_every=snap_every, **params)
-    with open(path, "wb") as f:                   # keep it at once
-        pickle.dump((rec, snaps), f)
-    print(f"  finished {name:<9s} in {(time.time() - t0) / 60:5.1f} min", flush=True)
-    return name, rec, snaps
-
-
-def run_scenarios(runs, ticks, seed, snap_every):
-    """Run the parameter sets in parallel, one process each."""
-    jobs = [(n, p, ticks, seed, snap_every) for n, p in runs.items()]
-    # never start more worker processes than there are runs or CPU cores
-    with mp.Pool(min(len(jobs), os.cpu_count() or 1)) as pool:
-        out = pool.map(_run_one, jobs, chunksize=1)   # chunksize=1: hand out one run at a time
-    # split the (name, records, snapshots) triples into two dictionaries keyed by run name
-    return {n: r for n, r, _ in out}, {n: s for n, _, s in out}
 
 
 def clear_tick(rec, threshold=0.01):
-    """First tick at which mean c falls below `threshold`, or None if it never does."""
-    below = np.flatnonzero(rec["c"] < threshold)   # indices of all ticks where mean c is under the threshold
-    return int(below[0]) if len(below) else None
-
+    """First tick at which mean c falls below the threshold, or None if it never does."""
+    below = np.flatnonzero(rec["c"] < threshold)    # positions where mean c is under the threshold
+    if len(below) > 0:
+        return int(below[0])
+    return None
 
 def main():
-    """Parse arguments, run the parameter sets, classify them, write figures, videos and summary."""
-    # ---- command-line options ----
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--out", default=os.path.join(ROOT, "outputs"))                 # where results are written
-    ap.add_argument("--ticks", type=int, default=DEFAULT_TICKS)                     # run length
-    ap.add_argument("--chemotaxis", nargs="+", default=["healthy"], choices=list(CHEMOTAXIS))   # healthy and/or impaired
-    ap.add_argument("--pnr", type=float, nargs="+", default=[0.02])                 # neutrophil recruitment (Table 1: 0.02)
-    ap.add_argument("--pmr", type=float, nargs="+", default=[0.04])                 # macrophage recruitment (Table 1: 0.04)
-    ap.add_argument("--seed", type=int, default=0)                                  # random seed, same seed = same run
-    ap.add_argument("--snap-every", type=int, default=20)                           # video frame every N ticks
-    ap.add_argument("--fps", type=int, default=25)                                  # video frames per second
-    ap.add_argument("--no-video", action="store_true")                              # skip the mp4 files
-    ap.add_argument("--quick", action="store_true")                                 # short test run
-    args = ap.parse_args()
-    if args.quick:
-        args.ticks = 1500
-    os.makedirs(args.out, exist_ok=True)
-    start = time.time()
+    print("Let's simulate an immune system!")
 
-    # ---- step 1: build one run for every combination of chemotaxis, p_nr and p_mr, then simulate them ----
-    runs = {tag(c, a, b): dict(chemotaxis=c, p_nr=a, p_mr=b)
-            for c in args.chemotaxis for a in args.pnr for b in args.pmr}
-    titles = {n: describe(**p) for n, p in runs.items()}    # long titles for the videos
-    print(f"[1/3] agent-based model, {args.ticks} ticks, {len(runs)} runs")
-    recs, snaps = run_scenarios(runs, args.ticks, args.seed, args.snap_every)
+    # four values after main.py: ticks chemotaxis p_nr p_mr
+    if len(sys.argv) != 5:
+        raise ValueError(
+            "Error: incorrect number of command line arguments. Four desired."
+        )
 
-    # ---- step 2: label every run as resolved or chronic ----
-    print("[2/3] classifying trajectories")
-    table = []
-    for name, rec in recs.items():
-        label, det = classify_state(rec["c"])    # looks only at the mean c series (not g)
-        table.append(dict(scenario=name, classified=label, clear_tick=clear_tick(rec), **det))
-        print(f"  {name} -> {label:9s} clear tick {clear_tick(rec)}")
+    ticks = int(sys.argv[1])
+    #chemotaxis = healthy or impaired
+    chemotaxis = sys.argv[2]
+    p_nr = float(sys.argv[3])
+    p_mr = float(sys.argv[4])
 
-    # ---- step 3: figures and videos ----
-    print("[3/3] figures" + ("" if args.no_video else " and videos"))
-    labels = {n: classify_state(r["c"])[0] for n, r in recs.items()}
-    short = {n: f"{p['chemotaxis']}, p_nr {p['p_nr']}, p_mr {p['p_mr']}" for n, p in runs.items()}   # short panel titles
-    plots.fig_three_states(recs, labels, os.path.join(args.out, "fig1_time_series.png"), titles=short)
-    plots.fig_cells(recs, short, os.path.join(args.out, "fig3_cell_counts.png"))
-    # five evenly spaced times (start to end) for the snapshot and heat-map figures
-    times = np.linspace(0, args.ticks, 5).round().astype(int).tolist()
-    plots.fig_snapshots(snaps, short, times, os.path.join(args.out, "fig4_grid_snapshots.png"))
-    plots.fig_heatmaps(snaps, short, times, os.path.join(args.out, "fig6_heatmaps.png"))
-    if not args.no_video:
-        for name in recs:        # one video per run
-            video.render_scenario(os.path.join(args.out, f"video_{name}.mp4"),
-                                  snaps[name], recs[name], titles[name], fps=args.fps)
+    # check the values before doing any work
+    if chemotaxis not in abm_runner.CHEMOTAXIS:
+        raise ValueError(
+            f"Error: chemotaxis must be one of {list(abm_runner.CHEMOTAXIS)}, got '{chemotaxis}'."
+        )
+    if ticks <= 0:
+        raise ValueError("Error: ticks must be greater than 0.")
+    if not (0 <= p_nr <= 1) or not (0 <= p_mr <= 1):
+        raise ValueError("Error: p_nr and p_mr must be between 0 and 1.")
 
-    # every run's per-tick numbers in one table (opens in Excel): run, tick, c, g, cmax, N, A, M, Mact
-    rows = [pd.DataFrame({"run": n, "tick": np.arange(len(r["c"])), **r}) for n, r in recs.items()]
-    pd.concat(rows).to_csv(os.path.join(args.out, "time_series.csv"), index=False)
+    # settings that are not command-line arguments
+    seed = 0
+    snap_every = 20
+    fps = 25
 
-    # outcome of each run, in a machine-readable file
-    with open(os.path.join(args.out, "results.json"), "w") as f:
-        json.dump({"ticks": args.ticks, "seed": args.seed, "classification": table}, f, indent=2, default=float)
-    # outcome of each run, in a readable file
-    write_summary(os.path.join(args.out, "summary.md"), args, table, recs)
-    print(f"done in {(time.time() - start) / 60:.1f} min -> {args.out}")
-    return 0
+    # establish the output path: <project folder>/output/<tag>.mp4
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    output_folder = os.path.join(root, "output")
+    os.makedirs(output_folder, exist_ok=True)
+    tag = abm_runner.tag(chemotaxis, p_nr, p_mr)
+    video_path = os.path.join(output_folder, f"{tag}.mp4")
+
+   
+    # run the simulation for the given parameters
+    rec, snaps = abm_runner.run(chemotaxis=chemotaxis, p_nr=p_nr, p_mr=p_mr, ticks=ticks,
+                                seed=seed, snap_every=snap_every, progress=True)
+
+    # label the run: resolved or chronic, and when mean c first drops below 0.01
+    label, details = classify_state(rec["c"])
+    cleared_at = clear_tick(rec)
+    if cleared_at is None:
+        clear_text = "not cleared"
+    else:
+        clear_text = f"tick {cleared_at}"
+    print(f"Outcome: {label}; mean c first below 0.01: {clear_text}")
+
+    # one folder per run, so different runs do not overwrite each other
+    run_folder = os.path.join(root, "outputs", tag)
+    os.makedirs(run_folder, exist_ok=True)
+
+    # per-tick numbers, one row per tick (opens in Excel)
+    table = pd.DataFrame({"tick": np.arange(len(rec["c"])), **rec})
+    table.to_csv(os.path.join(run_folder, "time_series.csv"), index=False)
+
+    # summary of the run as a text file
+    with open(os.path.join(run_folder, "summary.txt"), "w") as f:
+        f.write(f"Run: {tag}\n")
+        f.write(f"Ticks: {ticks}\n")
+        f.write(f"Seed: {seed}\n")
+        f.write(f"Chemotaxis: {chemotaxis}\n")
+        f.write(f"p_nr: {p_nr}\n")
+        f.write(f"p_mr: {p_mr}\n")
+        f.write(f"Outcome: {label}\n")
+        f.write(f"Mean c first below 0.01: {clear_text}\n")
+        f.write(f"Mean c over the last 20% of the run: {details['tail_mean']:.5f}\n")
+        f.write(f"Final mean c: {rec['c'][-1]:.5f}\n")
+        f.write(f"Final mean g: {rec['g'][-1]:.5f}\n")
+        f.write(f"Final active neutrophils: {rec['N'][-1]:.0f}\n")
+        f.write(f"Final apoptotic neutrophils: {rec['A'][-1]:.0f}\n")
+        f.write(f"Final macrophages: {rec['M'][-1]:.0f}\n")
+    print(f"Saved time_series.csv and summary.txt in {run_folder}")
 
 
-def write_summary(path, args, table, recs):
-    """Write summary.md: one row per scenario with outcome, clear tick and cell peaks."""
-    # first table: the outcome of each run
-    lines = ["# Run summary", "", f"{args.ticks} ticks, seed {args.seed}.", "",
-             "## Outcomes (metrics.classify_state; clear tick = first tick with mean c below 0.01)", "",
-             "| scenario | classified | clear tick | tail mean | relative swing |", "|---|---|---|---|---|"]
-    for r in table:
-        lines.append(f"| {r['scenario']} | {r['classified']} | {r['clear_tick']} | {r['tail_mean']:.4g} | {r['relative_swing']:.3g} |")
-    # second table: what the tissue looks like at the last tick ([-1] is the last recorded value)
-    lines += ["", "## End state of each run", "",
-              "| scenario | neutrophils | apoptotic | macrophages | activated | mean c | mean g |", "|---|---|---|---|---|---|---|"]
-    for n, r in recs.items():
-        lines.append(f"| {n} | {r['N'][-1]:.0f} | {r['A'][-1]:.0f} | {r['M'][-1]:.0f} | {r['Mact'][-1]:.0f} | "
-                     f"{r['c'][-1]:.4f} | {r['g'][-1]:.5f} |")
-    with open(path, "w") as f:
-        f.write("\n".join(lines) + "\n")
+    # the plot functions take dictionaries keyed by run name, so wrap this one run
+    recs = {tag: rec}
+    snaps_by_name = {tag: snaps}
+    labels = {tag: label}
+    short = {tag: f"{chemotaxis}, p_nr {p_nr}, p_mr {p_mr}"}    # short title for the panels
 
+    # five evenly spaced ticks, from the start to the end of the run
+    times = np.linspace(0, ticks, 5).round().astype(int).tolist()
+
+    # generate the figures (calls functions in plots.py) and save them in the run's folder
+    plots.fig_three_states(recs, labels, os.path.join(run_folder, "time_series.png"), titles=short)
+    plots.fig_cells(recs, short, os.path.join(run_folder, "cell_counts.png"))
+    plots.fig_snapshots(snaps_by_name, short, times, os.path.join(run_folder, "grid_snapshots.png"))
+    plots.fig_heatmaps(snaps_by_name, short, times, os.path.join(run_folder, "heatmaps.png"))
+    print(f"Saved four figures in {run_folder}")
+
+    # make the video of the run, saved where the dashboard looks for it
+    title = f"{abm_runner.describe(chemotaxis, p_nr, p_mr)} ({label})"
+    video.render_scenario(video_path, snaps, rec, title, fps=fps)
+    print(f"Saved video: {video_path}")
+
+    print(f"Success! Finished {tag}")
 
 if __name__ == "__main__":
-    # exit with main()'s return value (0 = success)
-    raise SystemExit(main())
+    main()
