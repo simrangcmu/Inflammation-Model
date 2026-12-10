@@ -2,13 +2,25 @@
 
 Programming Project Repository for 02-601 Programming for Scientists
 
+ 
+## What this project is about (in plain language)
+ 
+When you cut your finger or sprain an ankle, your body sends in immune cells to deal with the damage. Two kinds matter
+here. **Neutrophils** arrive first, within minutes; they attack germs and clear debris, but they are short-lived and the
+signals they release add to the inflammation (the redness and swelling). **Macrophages** arrive later; they clean up the
+dying neutrophils and release signals that calm the inflammation down. If the cleanup keeps pace, the inflammation fades and the tissue heals. If it falls behind, the dying neutrophils burst and release even more of the inflammatory signal, and
+the inflammation can stay switched on instead of fading.
+
+We built a simulation of a small patch of injured tissue, with every immune cell as its own simulated "agent",
+to ask what makes the difference between healing and lingering inflammation. The simulation covers the first days after an
+injury (the runs here are 4000 minutes, about 2.8 days), not the months or years of long-term illness. You can watch
+the simulated cells move in the videos and in the dashboard.
+
 ## 1. Scientific problem
 
 After tissue damage, neutrophils arrive first, release pro-inflammatory signals and die. Macrophages arrive later,
-eat the dying (apoptotic) neutrophils and release anti-inflammatory signals. If dying neutrophils are not eaten in
-time they burst and release more pro-inflammatory signal, so inflammation can fail to resolve (chronic inflammation, as in
-rheumatoid arthritis). Bayani et al. (2020) showed with an agent-based model that *where* cells are matters: macrophages
-must physically reach apoptotic neutrophils before those burst.
+phagocytose the dying (apoptotic) neutrophils and release anti-inflammatory signals. If dying neutrophils are not phagocytosed in time, they burst and release more pro-inflammatory signal, thus inflammation can fail to resolve (chronic inflammation).
+Bayani et al. (2020) showed with an agent-based model that *where* cells are matters: macrophages must physically reach apoptotic neutrophils before those burst.
 
 We reimplement this model in Python with our own classes and modularized functions to ask: 
 **how do neutrophil chemotaxis and the recruitment probabilities of neutrophils (p_nr) and macrophages (p_mr) change whether and how fast inflammation resolves?**
@@ -30,78 +42,96 @@ Agents:
 - **Apoptotic neutrophils** burst after 60 to 720 ticks (secondary necrosis) and release a pulse of c.
 - **Macrophages** are recruited every 5 ticks where c > 0.4 (probability p_mr, cap 1000), move 1 step per tick, eat apoptotic
   cells, become activated after the first, release g, and leave when local c is very low.
-- **Chemotaxis settings** from the paper: healthy k = 80, sigma = 1.0; impaired k = 8, sigma = 1.2.
+- **Chemotaxis settings** from the paper (Table 1): healthy k = 80, sigma = 1.0; impaired k = 8, sigma = 1.2.
+We apply the impaired settings to neutrophils only; macrophages always keep the healthy values.
+This follows the paper: the healthy and COPD values were calibrated from tracks of neutrophils (healthy people and
+people with COPD), and its impaired-chemotaxis figure (Fig 11) is labelled "impaired neutrophil chemotaxis". The paper
+gives macrophages the same chemotaxis rule as neutrophils, but it reports no macrophage-specific impaired values and does not test impaired macrophages, so we did not either.
 
 An outcome is labelled **resolved** if the average of mean c over the last 20% of the run is below 25% of its starting
 value, otherwise **chronic**. The **clear tick** is the first tick where mean c drops below 0.01. Both are our own
-definitions, not the paper's, and neither looks at g. One tick is taken as one minute (1440 ticks = 1 day); this is our assumption.
+definitions, not the paper's, and neither looks at g. Bayani et al. (2020) take one tick as one minute, so 1440 ticks = 1 day.
 
 ## 3. Install and run
 
-Python 3.9 or newer.
+Python 3.11 or newer.
 
-    pip install -r requirements.txt
+    pip install numpy matplotlib pandas imageio imageio-ffmpeg seaborn streamlit plotly pytest
     cd src
-    python main.py --quick      # about 10 minutes: whole pipeline at 1500 ticks (a test; most runs will not resolve yet)
-    python main.py              # full run: 3 named scenarios, 12000 ticks each (hours; the object model is slow)
+    python main.py 4000 healthy 0.005 0.02
 
-Your own parameters (all from inside `src/`):
 
-    python sweep.py --pnr 0.005 --pmr 0.04 --chemotaxis healthy --ticks 4000
-    python sweep.py --pnr 0.005 0.02 --pmr 0.04 --chemotaxis healthy impaired     # a small grid
-    python sweep.py --plot-only                                                    # redraw the summary figure
+main.py runs **one** simulation and takes four arguments, in this order: 
+| Argument | Meaning | Allowed values |
+|---|---|---|
+| `ticks` | length of the run (1 tick = 1 minute) | a whole number above 0, e.g. 4000 (about 2.8 days) |
+| `chemotaxis` | neutrophil chemotaxis setting | `healthy` or `impaired` |
+| `p_nr` | neutrophil recruitment probability | 0 to 1, e.g. 0.005, 0.01, 0.02 |
+| `p_mr` | macrophage recruitment probability | 0 to 1, e.g. 0.01, 0.02, 0.04 |
+ 
+A 4000-tick run is slow because the model is object-based (it can take tens of minutes or more, depending on the parameters); a status line is printed every 500 ticks. Run one combination per command. The random seed is fixed at 0.
 
-Or directly from Python:
 
-    from abm_runner import run
-    rec, snaps = run("healthy", p_nr=0.005, p_mr=0.04, ticks=4000, seed=0, snap_every=20)
-
-Other commands: `python -m pytest -q --ignore=tests/test_simulation.py` (tests), `streamlit run dashboard/app.py` (dashboard).
-Results are written to `outputs/` (figures, one mp4 per run, `results.json`, `summary.md`) and `outputs/sweep/`
-(`sweep_runs.csv`, `videos/`, `manifest.json`, `fig8_recruitment_sweep.png`). Model files must have lowercase names
-(`simulation.py`, ...) because they are imported in lowercase.
 
 ## 4. Example run and result
 
-    python sweep.py --pnr 0.005 --pmr 0.04 --chemotaxis healthy
+    python main.py 4000 healthy 0.005 0.04
 
-printed `healthy p_nr=0.005 p_mr=0.04 seed=0 -> resolved (clear tick 1714)`: with healthy chemotaxis and low neutrophil
-recruitment, mean c falls below 0.01 at tick 1714 and the run is labelled resolved. A run of only 1500 ticks with the
-same settings did not clear and was labelled chronic, which shows that the label depends on the length of the run.
-Add the results of your own runs (outcome and clear tick per parameter set) from `outputs/sweep/sweep_runs.csv` here.
+With healthy chemotaxis and low neutrophil recruitment, mean c falls below 0.01 at tick 1714 and the run is labelled
+resolved. A run of only 1500 ticks with the same settings did not clear and was labelled chronic, which shows that the
+label depends on the length of the run. [TODO: replace or confirm these numbers with your own run of the final code, and
+add one or two sentences reading `time_series.png`, `cell_counts.png` and the video: when the neutrophils peak, when the macrophages arrive, and when mean c drops.]
 
 What the output figures show:
-- `fig1_time_series`: mean c and g over time for each scenario (inflammation falls for resolved runs, stays up for chronic ones).
-- `fig3_cell_counts`: active neutrophils, apoptotic cells and macrophages over time.
-- `fig4_grid_snapshots`: the grid at several times (grey = c; dots = cells).
-- `fig6_heatmaps`: c and g fields at selected times.
-- `fig8_recruitment_sweep`: outcome and clear tick for each p_nr / p_mr pair, per chemotaxis setting.
-- `video_<name>.mp4`: the grid, c and g heat maps and the mean c and g curves, tick by tick.
+- `time_series.png`: mean c and g over time (inflammation falls for resolved runs, stays up for chronic ones).
+- `cell_counts.png`: active neutrophils, apoptotic cells and macrophages over time.
+- `grid_snapshots.png`: the grid at several times (grey = c; dots = cells).
+- `heatmaps.png`: c and g fields at selected times.
+- the `.mp4`: the grid, c and g heat maps and the mean c and g curves, tick by tick.
 
-## 5. Files
+## 5. Packages used and why
+ 
+| Package | Used in | Why we use it |
+|---|---|---|
+| numpy | model, runner, plots, video | Holds the c and g fields as 100 x 100 arrays, does the diffusion update on whole arrays at once, and stores every recorded time series. `np.random.seed` makes runs repeatable. |
+| matplotlib | `plots.py`, `video.py` | Draws the static figures and every frame of the video. The `Agg` backend draws to memory without a window, so the code also runs on a machine with no screen. |
+| pandas | `main.py`, `compare.py` | Writes each run's per-tick record to `time_series.csv` and reads the CSVs back to build the comparison table. |
+| imageio, imageio-ffmpeg | `video.py` | Writes the frames into an mp4 file one at a time, so memory stays small for long runs. imageio-ffmpeg supplies the H.264 encoder. |
+| seaborn | `compare.py` | Heat map and colour palettes for the comparison figures. |
+| streamlit | `dashboard/` | Builds the dashboard (tabs, controls, video player) without writing web code. |
+| plotly | `dashboard/visualizations.py` | The interactive recruitment and movement schedule chart in the dashboard. |
+| pytest | `src/tests/` | Runs the test suite. |
+ 
+Standard library only: `random` (the model's random events and recruitment), `sys` and `os` (command-line arguments and
+file paths), `unittest.mock` (tests).
+
+## 6. Files
 
 | File | Role |
 |---|---|
-| `src/main.py` | entry point: three named scenarios, classification, figures, videos, summary |
-| `src/abm_runner.py` | builds the group's `simulation`, steps it and records mean c, g and cell counts |
+| `src/main.py` | entry point: reads the four arguments, runs one simulation, classifies it, writes the table, summary, figures and video |
+| `src/abm_runner.py` | builds the group's `simulation`, steps it and records mean c, g and cell counts (`rec`) and field snapshots (`snaps`) |
 | `src/simulation.py`, `grid.py`, `environment.py` | tick loop and recruitment; periodic grid; c and g fields |
 | `src/active_neutrophils.py`, `apoptotic_neutrophils.py`, `macrophage.py` | the agents |
 | `src/metrics.py` | `classify_state` (resolved or chronic) |
-| `src/plots.py`, `src/video.py` | figures and per-run mp4s |
-| `src/sweep.py` | parameter sweep with one video per run, resumable |
-| `src/dashboard/` | Streamlit dashboard (`video_tab.py` plays the mp4s) |
+| `src/plots.py`, `src/video.py` | the four still figures and the mp4 for each run |
+| `src/compare.py` | compares finished runs (section 5) |
+| `src/dashboard/` | Streamlit dashboard (`app.py`, `controls.py`, `visualizations.py`) |
+| `src/experiments.py`, `src/run_experiments.py` | short exploratory runs (200 ticks) of all 18 combinations; results in `time_series_results/` |
 | `src/tests/` | pytest suite |
 
-Flow: `main.py` / `sweep.py` -> `abm_runner.run()` -> `simulation.step()` -> time series -> `metrics.py`, `plots.py`, `video.py`.
+Flow: `main.py` -> `abm_runner.run()` -> `simulation.step()` -> `rec` and `snaps` -> `metrics.py` (label), `plots.py` (figures), `video.py` (mp4) -> `outputs/` and `output/`. `compare.py` reads the saved CSVs afterwards, and the dashboard plays the saved videos.
 
-## 6. Limitations
+## 7. Limitations
 
 - The paper does not state the order in which agents are updated; this can change outcomes.
 - Neutrophil recruitment scans the grid row by row and stops at the cap, which favours low rows when the cap is reached.
-- "Resolved" depends on the run length, and the time scale is assumed.
+- "Resolved" depends on the run length: "chronic" here means "not cleared within the run", not "never".
+- Each setting is run once (seed 0), so the comparisons are descriptive; they do not test whether differences are larger than run-to-run variation.
+- Impaired chemotaxis is applied to neutrophils only, as in the paper. Whether impairing macrophage chemotaxis as well would change the outcomes is untested here and, as far as we can tell, in the paper.
 - The model describes days after an injury, not the months or years of chronic inflammatory conditions.
 
-## 7. Authorship and AI use
+## 8. Authorship and AI use
 
 macrophage.py, active_neutrophil.py, apoptotic_neutrophil.py, grid.py, and environment.py were all written by team members and verified by AI to catch bugs. 
 

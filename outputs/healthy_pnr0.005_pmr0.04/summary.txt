@@ -1,0 +1,14 @@
+Run: healthy_pnr0.005_pmr0.04
+Ticks: 4000
+Seed: 0
+Chemotaxis: healthy
+p_nr: 0.005
+p_mr: 0.04
+Outcome: resolved
+Mean c first below 0.01: tick 1714
+Mean c over the last 20% of the run: 0.00026
+Final mean c: 0.00010
+Final mean g: 0.00010
+Final active neutrophils: 0
+Final apoptotic neutrophils: 0
+Final macrophages: 0
