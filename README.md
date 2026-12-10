@@ -63,6 +63,8 @@ main.py runs **one** simulation and takes four arguments, in this order:
  
 A 4000-tick run is slow because the model is object-based (it can take tens of minutes or more, depending on the parameters); a status line is printed every 500 ticks. Run one combination per command. The random seed is fixed at 0.
 
+To run the dashboard, please install **streamlit** so you can locally host the program. This is the command we used: **streamlit run src/dashboard/app.py**
+
 ## 4. Example run and result
 
     python main.py 4000 healthy 0.005 0.04
