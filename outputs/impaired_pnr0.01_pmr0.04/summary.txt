@@ -1,0 +1,14 @@
+Run: impaired_pnr0.01_pmr0.04
+Ticks: 4000
+Seed: 0
+Chemotaxis: impaired
+p_nr: 0.01
+p_mr: 0.04
+Outcome: chronic
+Mean c first below 0.01: not cleared
+Mean c over the last 20% of the run: 0.10259
+Final mean c: 0.10299
+Final mean g: 0.00217
+Final active neutrophils: 3696
+Final apoptotic neutrophils: 298
+Final macrophages: 54
