@@ -136,11 +136,11 @@ Flow: `main.py` -> `abm_runner.run()` -> `simulation.step()` -> `rec` and `snaps
 
 macrophage.py, active_neutrophil.py, apoptotic_neutrophil.py, grid.py, and environment.py were all written by team members and verified by AI to catch bugs (Sathmayi Sridhar)
 
-The dashboard written using AI assistance to understand more about UX/UI design, then verified by team members (Simran Gupta)
+The dashboard visualization/format was using AI assistance to understand more about UX/UI design, then verified by team members (Simran Gupta). The text that is written in the dasbhoard was written by Simran Gupta. 
 
 main.py, abm_runner.py, metrics.py, plots.py, video.py, compare.py were written by team members (pseudocode and 70% of written code) and then finished and verified using AI assistance (Srujana Dunnara)
 
-Test files were written with the assistance of AI (Sathmayi Sridhar, Srujana Dunnara)
+Test files were written with the assistance of AI (Sathmayi Sridhar)
 
 Claude also suggested two small edits to team files: the prev_move fix in
 macrophage.py and a speed-up in active_neutrophils.py. 
