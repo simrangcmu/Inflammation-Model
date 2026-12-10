@@ -1,4 +1,7 @@
 """
+Author: Srujana Dunnara
+Verified and debugged by: AI (Claude)
+
 Static figures for the report: the two agent-based disease states,
 cell counts, grid snapshots and heat maps.
 

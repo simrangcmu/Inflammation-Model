@@ -115,7 +115,7 @@ file paths), `unittest.mock` (tests).
 | `src/active_neutrophils.py`, `apoptotic_neutrophils.py`, `macrophage.py` | the agents |
 | `src/metrics.py` | `classify_state` (resolved or chronic) |
 | `src/plots.py`, `src/video.py` | the four still figures and the mp4 for each run |
-| `src/compare.py` | compares finished runs (section 5) |
+| `src/compare.py` | compares finished runs |
 | `src/dashboard/` | Streamlit dashboard (`app.py`, `controls.py`, `visualizations.py`) |
 | `src/experiments.py`, `src/run_experiments.py` | short exploratory runs (200 ticks) of all 18 combinations; results in `time_series_results/` |
 | `src/tests/` | pytest suite |
@@ -137,7 +137,9 @@ macrophage.py, active_neutrophil.py, apoptotic_neutrophil.py, grid.py, and envir
 
 The dashboard written using AI assistance to understand more about UX/UI design, then verified by team members. 
 
-main.py, abm_runner.py, metrics.py, plots.py, video.py, sweep.py were developed by team members (pseudocode and 70% of written code) and then finished and verified using AI assistance. Two new test files and this README were written with AI assistance and verified by Claude. 
+main.py, abm_runner.py, metrics.py, plots.py, video.py, compare.py were written by team members (pseudocode and 70% of written code) and then finished and verified using AI assistance. 
+
+Test files were written with the assistance of AI. 
 
  
 Claude also suggested two small edits to team files: the prev_move fix in

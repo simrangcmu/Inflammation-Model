@@ -1,4 +1,7 @@
 """
+Author: Srujana Dunnara
+Verified and debugged by: AI (Claude)
+
 Run the whole project on the group's object-based model.
 
 

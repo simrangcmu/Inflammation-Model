@@ -1,4 +1,7 @@
 """
+Author: Srujana Dunnara
+Verified and debugged by: AI (Claude)
+
 Measurements for the inflammation model.
 
 History         records summary numbers tick by tick (works with the object-based

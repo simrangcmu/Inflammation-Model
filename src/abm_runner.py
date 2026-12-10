@@ -1,7 +1,8 @@
 """
 abm_runner.py: run the group's model (simulation.py) and record it for metrics, plots and video.
 
-Author: <your name>.  Human reviewer: <REVIEWER NAME (fill in before submitting)>
+Author: Srujana Dunnara
+Verified and debugged by: AI (Claude)
 
     rec, snaps = run("healthy", p_nr=0.02, p_mr=0.04, ticks=12000, seed=0, snap_every=20)
 

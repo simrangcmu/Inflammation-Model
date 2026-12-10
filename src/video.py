@@ -1,4 +1,6 @@
 """
+Author: Srujana Dunnara
+Verified and debugged by: AI (Claude)
 mp4 of one simulation run (used by main.py, sweep.py and the dashboard).
 
 Top row     the tissue grid (grey = pro-inflammatory c; blue = neutrophils, orange = apoptotic
