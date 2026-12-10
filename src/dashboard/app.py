@@ -612,7 +612,7 @@ with discussion_tab:
 
    st.markdown("""
    Changes in mediator concentrations over time can be used to
-   investigate three possible patterns of inflammatory behavior.
+   investigate two possible patterns of inflammatory behavior.
    """)
 
 

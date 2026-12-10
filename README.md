@@ -3,27 +3,19 @@
 Programming Project Repository for 02-601 Programming for Scientists
 
  
-## What this project is about (in plain language)
+## Scientific Problem - What the Project is About
  
 When you cut your finger or sprain an ankle, your body sends in immune cells to deal with the damage. Two kinds matter
 here. **Neutrophils** arrive first, within minutes; they attack germs and clear debris, but they are short-lived and the
 signals they release add to the inflammation (the redness and swelling). **Macrophages** arrive later; they clean up the
 dying neutrophils and release signals that calm the inflammation down. If the cleanup keeps pace, the inflammation fades and the tissue heals. If it falls behind, the dying neutrophils burst and release even more of the inflammatory signal, and
-the inflammation can stay switched on instead of fading.
+the inflammation can stay switched on instead of fading, known as chronic inflammation. 
 
-We built a simulation of a small patch of injured tissue, with every immune cell as its own simulated "agent",
-to ask what makes the difference between healing and lingering inflammation. The simulation covers the first days after an
-injury (the runs here are 4000 minutes, about 2.8 days), not the months or years of long-term illness. You can watch
-the simulated cells move in the videos and in the dashboard.
+Bayani et al. (2020) showed that with an agent-based model, *where* cells are matters: macrophages must physically reach apoptotic neutrophils before those burst.
 
-## 1. Scientific problem
+We reimplemented this model in Python by building a simulation of a small patch of injured tissue, with every immune cell as its own simulated "agent", to ask what makes the difference between healing and lingering inflammation. The simulation covers the first days after an injury (the runs here are 4000 minutes, about 2.8 days), not the months or years of long-term illness. You can watch the simulated cells move in the videos and in the dashboard.
 
-After tissue damage, neutrophils arrive first, release pro-inflammatory signals and die. Macrophages arrive later,
-phagocytose the dying (apoptotic) neutrophils and release anti-inflammatory signals. If dying neutrophils are not phagocytosed in time, they burst and release more pro-inflammatory signal, thus inflammation can fail to resolve (chronic inflammation).
-Bayani et al. (2020) showed with an agent-based model that *where* cells are matters: macrophages must physically reach apoptotic neutrophils before those burst.
-
-We reimplement this model in Python with our own classes and modularized functions to ask: 
-**how do neutrophil chemotaxis and the recruitment probabilities of neutrophils (p_nr) and macrophages (p_mr) change whether and how fast inflammation resolves?**
+Together, we wanted to know more about **how do neutrophil chemotaxis and the recruitment probabilities of neutrophils (p_nr) and macrophages (p_mr) change whether and how fast inflammation resolves?**
 
 ## 2. Model and theory
 
@@ -71,8 +63,6 @@ main.py runs **one** simulation and takes four arguments, in this order:
  
 A 4000-tick run is slow because the model is object-based (it can take tens of minutes or more, depending on the parameters); a status line is printed every 500 ticks. Run one combination per command. The random seed is fixed at 0.
 
-
-
 ## 4. Example run and result
 
     python main.py 4000 healthy 0.005 0.04
@@ -88,6 +78,16 @@ What the output figures show:
 - `grid_snapshots.png`: the grid at several times (grey = c; dots = cells).
 - `heatmaps.png`: c and g fields at selected times.
 - the `.mp4`: the grid, c and g heat maps and the mean c and g curves, tick by tick.
+
+## 5. Dashboard 
+Rather than just displaying each of the runs on its own with the neutrophil recruitment probability and the macrophage recruitment probability, we decided to display it in an educational dashboard format so it is interactive for the user. The dashboard is split between three different tabs: background and model, simulation, and takeaways. 
+
+The **background and model** talks briefly about how inflammation works, the pro-inflammatory and anti-inflammatory mediators involved, recruitment and movement schedules of macrophages and neutrophils, properties of macrophages, cytokines involvement, and whether it resolves to chronic or resolved state. 
+
+The **simulation** tab allows users to pick the cytokine condition, and use the sliders to pick the selected PNR and PMR values. This pulls up the video of the example run and result (chronic or stable) for those inputs. There are 18 different combinations that the user can play around with. 
+
+The **discussion and takeaways** tab explains how the simualtions rely on combinations of macrophage and neutrophil recruitment and their combined effects. It also mentions the limitations and future directions. 
+
 
 ## 5. Packages used and why
  
@@ -133,15 +133,14 @@ Flow: `main.py` -> `abm_runner.run()` -> `simulation.step()` -> `rec` and `snaps
 
 ## 8. Authorship and AI use
 
-macrophage.py, active_neutrophil.py, apoptotic_neutrophil.py, grid.py, and environment.py were all written by team members and verified by AI to catch bugs. 
+macrophage.py, active_neutrophil.py, apoptotic_neutrophil.py, grid.py, and environment.py were all written by team members and verified by AI to catch bugs (Sathmayi Sridhar, Srujana Dunnara, Simran Gupta)
 
-The dashboard written using AI assistance to understand more about UX/UI design, then verified by team members. 
+The dashboard written using AI assistance to understand more about UX/UI design, then verified by team members (Simran Gupta). She drew out a layout of how she wanted to dashboard to look like. 
 
-main.py, abm_runner.py, metrics.py, plots.py, video.py, compare.py were written by team members (pseudocode and 70% of written code) and then finished and verified using AI assistance. 
+main.py, abm_runner.py, metrics.py, plots.py, video.py, compare.py were written by team members (pseudocode and 70% of written code) and then finished and verified using AI assistance (Srujana Dunnara)
 
-Test files were written with the assistance of AI. 
+Test files were written with the assistance of AI (Sathmayi Sridhar, Srujana Dunnara)
 
- 
 Claude also suggested two small edits to team files: the prev_move fix in
 macrophage.py and a speed-up in active_neutrophils.py. 
 
@@ -152,9 +151,3 @@ macrophage.py and a speed-up in active_neutrophils.py.
   https://doi.org/10.1371/journal.pcbi.1008413
 
 No external datasets are used.
-
-Fix: 
-- introductory paragraph about biological context for a non scentific user 
-- dasbhoard - results section (we need to write about how the data is imported through the files into the dashboard)
-- how a user can see the dasbhoard (what are they looking at)
-- packages
