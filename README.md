@@ -13,9 +13,9 @@ the inflammation can stay switched on instead of fading, known as chronic inflam
 
 Bayani et al. (2020) showed that with an agent-based model, *where* cells are matters: macrophages must physically reach apoptotic neutrophils before those burst.
 
-We reimplemented this model in Python by building a simulation of a small patch of injured tissue, with every immune cell as its own simulated "agent", to ask what makes the difference between healing and lingering inflammation. The simulation covers the first days after an injury (the runs here are 4000 minutes, about 2.8 days), not the months or years of long-term illness. You can watch the simulated cells move in the videos and in the dashboard.
+We reimplemented this model in Python by building a simulation of a small patch of injured tissue, with every immune cell as its own simulated "agent", to ask what makes the difference between healing and lingering inflammation. The simulation covers the first days after an injury (the runs here are 4000 minutes, about 2.8 days), not the months or years of long-term illness. You can watch the simulated cells move in the videos located in the simulation tab of the dashboard. 
 
-Together, we wanted to know more about **how do neutrophil chemotaxis and the recruitment probabilities of neutrophils (p_nr) and macrophages (p_mr) change whether and how fast inflammation resolves?**
+Together, we wanted to know more about: **how do neutrophil chemotaxis and the recruitment probabilities of neutrophils (p_nr) and macrophages (p_mr) change whether and how fast inflammation resolves?**
 
 ## 2. Model and theory
 
@@ -88,7 +88,7 @@ The **simulation** tab allows users to pick the cytokine condition, and use the 
 The **discussion and takeaways** tab explains how the simualtions rely on combinations of macrophage and neutrophil recruitment and their combined effects. It also mentions the limitations and future directions. 
 
 
-## 5. Packages used and why
+## 6. Packages used and why
  
 | Package | Used in | Why we use it |
 |---|---|---|
@@ -104,7 +104,7 @@ The **discussion and takeaways** tab explains how the simualtions rely on combin
 Standard library only: `random` (the model's random events and recruitment), `sys` and `os` (command-line arguments and
 file paths), `unittest.mock` (tests).
 
-## 6. Files
+## 7. Files
 
 | File | Role |
 |---|---|
@@ -121,7 +121,7 @@ file paths), `unittest.mock` (tests).
 
 Flow: `main.py` -> `abm_runner.run()` -> `simulation.step()` -> `rec` and `snaps` -> `metrics.py` (label), `plots.py` (figures), `video.py` (mp4) -> `outputs/` and `output/`. `compare.py` reads the saved CSVs afterwards, and the dashboard plays the saved videos.
 
-## 7. Limitations
+## 8. Limitations
 
 - The paper does not state the order in which agents are updated; this can change outcomes.
 - Neutrophil recruitment scans the grid row by row and stops at the cap, which favours low rows when the cap is reached.
@@ -130,7 +130,7 @@ Flow: `main.py` -> `abm_runner.run()` -> `simulation.step()` -> `rec` and `snaps
 - Impaired chemotaxis is applied to neutrophils only, as in the paper. Whether impairing macrophage chemotaxis as well would change the outcomes is untested here and, as far as we can tell, in the paper.
 - The model describes days after an injury, not the months or years of chronic inflammatory conditions.
 
-## 8. Authorship and AI use
+## 9. Authorship and AI use
 
 macrophage.py, active_neutrophil.py, apoptotic_neutrophil.py, grid.py, and environment.py were all written by team members and verified by AI to catch bugs (Sathmayi Sridhar, Srujana Dunnara, Simran Gupta)
 
@@ -143,7 +143,7 @@ Test files were written with the assistance of AI (Sathmayi Sridhar, Srujana Dun
 Claude also suggested two small edits to team files: the prev_move fix in
 macrophage.py and a speed-up in active_neutrophils.py. 
 
-## 8. References
+## 10. References
 
 - Bayani, A., Dunster, J. L., Crofts, J. J., Nelson, M. R. (2020). Spatial considerations in the resolution of inflammation:
   Elucidating leukocyte interactions via an experimentally-calibrated agent-based model. PLoS Comput Biol 16(11): e1008413.
