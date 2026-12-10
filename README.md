@@ -5,11 +5,10 @@ Programming Project Repository for 02-601 Programming for Scientists
  
 ## 1. Background & Scientific Problem 
  
-When you cut your finger or sprain an ankle, your body sends in immune cells to deal with the damage. Two kinds matter
-here. **Neutrophils** arrive first, within minutes; they attack germs and clear debris, but they are short-lived and the
+When you cut your finger or sprain an ankle, your body sends in immune cells to deal with the damage. **Neutrophils** arrive first, within minutes, and attack germs and clear debris, but they are short-lived and the
 signals they release add to the inflammation (the redness and swelling). **Macrophages** arrive later; they clean up the
 dying neutrophils and release signals that calm the inflammation down. If the cleanup keeps pace, the inflammation fades and the tissue heals. If it falls behind, the dying neutrophils burst and release even more of the inflammatory signal, and
-the inflammation can stay switched on instead of fading, known as chronic inflammation. 
+the inflammation can stay switched on instead of fading, becoming chronic. 
 
 Bayani et al. (2020) showed that with an agent-based model, *where* cells are matters: macrophages must physically reach apoptotic neutrophils before those burst.
 
@@ -131,12 +130,13 @@ Flow: `main.py` -> `abm_runner.run()` -> `simulation.step()` -> `rec` and `snaps
 - Each setting is run once (seed 0), so the comparisons are descriptive; they do not test whether differences are larger than run-to-run variation.
 - Impaired chemotaxis is applied to neutrophils only, as in the paper. Whether impairing macrophage chemotaxis as well would change the outcomes is untested here and, as far as we can tell, in the paper.
 - The model describes days after an injury, not the months or years of chronic inflammatory conditions.
+- The model's parameters are based on experimental data from COPD, which may not correlate directly to an acute inflammatory response.
 
 ## 9. Authorship and AI use
 
-macrophage.py, active_neutrophil.py, apoptotic_neutrophil.py, grid.py, and environment.py were all written by team members and verified by AI to catch bugs (Sathmayi Sridhar, Srujana Dunnara, Simran Gupta)
+macrophage.py, active_neutrophil.py, apoptotic_neutrophil.py, grid.py, and environment.py were all written by team members and verified by AI to catch bugs (Sathmayi Sridhar)
 
-The dashboard written using AI assistance to understand more about UX/UI design, then verified by team members (Simran Gupta). She drew out a layout of how she wanted to dashboard to look like. 
+The dashboard written using AI assistance to understand more about UX/UI design, then verified by team members (Simran Gupta)
 
 main.py, abm_runner.py, metrics.py, plots.py, video.py, compare.py were written by team members (pseudocode and 70% of written code) and then finished and verified using AI assistance (Srujana Dunnara)
 
