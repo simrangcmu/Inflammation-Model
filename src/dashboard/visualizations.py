@@ -1,3 +1,7 @@
+"""
+Author: Simran Gupta
+Created by AI (ChatGPT) but reviewed and edited by Simran Gupta
+"""
 import streamlit as st
 import plotly.graph_objects as go
 import numpy as np
