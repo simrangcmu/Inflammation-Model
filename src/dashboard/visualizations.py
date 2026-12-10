@@ -8,7 +8,7 @@ import numpy as np
 import os
 
 VIDEO_DIR = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "..", "output")
+    os.path.join(os.path.dirname(__file__), "..", "..", "mp4_output")
 )
 
 
