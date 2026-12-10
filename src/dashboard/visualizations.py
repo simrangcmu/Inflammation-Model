@@ -42,7 +42,7 @@ def render_recruitment_movement_timeline():
         x=neutrophil_recruitment,
         y=[2.65] * len(neutrophil_recruitment),
         mode="markers",
-        name="Neutrophil recruitment",
+        name="Neutrophil recruitment", #shown in blue in the legend
         marker=dict(
             color="#4385C5",
             size=12,
@@ -54,7 +54,7 @@ def render_recruitment_movement_timeline():
         x=macrophage_recruitment,
         y=[2.15] * len(macrophage_recruitment),
         mode="markers",
-        name="Macrophage recruitment",
+        name="Macrophage recruitment", #shown in green in the legend
         marker=dict(
             color="#22A06B",
             size=12,
@@ -66,7 +66,7 @@ def render_recruitment_movement_timeline():
         x=x,
         y=neutrophil_movement,
         mode="lines",
-        name="Neutrophil movement: 2 times/tick",
+        name="Neutrophil movement: 2 times/tick", #shown in blue in the legend
         line=dict(color="#4385C5", width=2)
     ))
 
@@ -74,12 +74,12 @@ def render_recruitment_movement_timeline():
         x=x,
         y=macrophage_movement,
         mode="lines",
-        name="Macrophage movement: 1 time/tick",
+        name="Macrophage movement: 1 time/tick", #shown in green in the legend
         line=dict(color="#22A06B", width=2)
     ))
 
     figure.update_layout(
-        title="Recruitment Events and Movement Frequency",
+        title="Recruitment Events and Movement Frequency", #title of the plot
         height=480,
         margin=dict(l=175, r=25, t=65, b=65),
         xaxis=dict(
@@ -95,10 +95,10 @@ def render_recruitment_movement_timeline():
             tickmode="array",
             tickvals=[2.65, 2.15, 1.15, 0.45],
             ticktext=[
-                "Neutrophil recruitment",
-                "Macrophage recruitment",
-                "Neutrophil movement",
-                "Macrophage movement"
+                "Neutrophil recruitment", #labels on the y axis
+                "Macrophage recruitment", #labels on the y axis
+                "Neutrophil movement", #labels on the y axis
+                "Macrophage movement" #labels on the y axis
             ],
             range=[0, 3],
             showgrid=False,
@@ -119,11 +119,11 @@ def render_recruitment_movement_timeline():
 
 def render_simulation_video(regime, pnr, pmr):
 
-    st.subheader("Simulation Video")
+    st.subheader("Simulation Video") #header of the simulation video section
     st.write("Video Length: 4000 ticks")
     st.write(f"Cytokine regime: {regime}")
-    st.write(f"PNR: {pnr:.3f}")
-    st.write(f"PMR: {pmr:.2f}")
+    st.write(f"PNR: {pnr:.3f}") #display selected PNR value
+    st.write(f"PMR: {pmr:.2f}") #display selected PMR value
 
     path = os.path.join(
         VIDEO_DIR,
@@ -135,4 +135,4 @@ def render_simulation_video(regime, pnr, pmr):
     if os.path.exists(path):
         st.video(path)
     else:
-        st.warning("Video not generated yet for this combination.")
+        st.warning("Video not generated yet for this combination.") #display video otherwise this warning is shown

@@ -52,7 +52,6 @@ def create_simulation(pnr=0.02, pmr=0.04): #baseline parameters
        "thresh_macroLeave": 0.02
    }
 
-
    #create a new simulation based on given parameters for macrophage and neutrophils
    sim = simulation(
        grid_size=100,
@@ -68,13 +67,7 @@ def create_simulation(pnr=0.02, pmr=0.04): #baseline parameters
    return sim
 
 
-
-
-
-
-initialize_simulation(create_simulation)
-
-
+initialize_simulation(create_simulation) #initialize the simulation with the parameters
 
 
 st.title("Modeling the Inflammatory Response") #title of dashboard
@@ -88,7 +81,7 @@ background_tab, simulation_tab, discussion_tab = st.tabs(
    ]
 )
 
-
+#give background information on what inflammation is
 with background_tab:
 
 
@@ -112,13 +105,14 @@ with background_tab:
 
 
    st.divider()
-#section 1 of the background tab
+
+    #section 1 of the background tab
    st.subheader("1. Pro- and anti-inflammatory mediators")
 
 
-   col1, col2 = st.columns(2)
+   col1, col2 = st.columns(2) #two columns for pro- and anti-inflammatory mediators
 
-
+    #displaying using a green and blue color scheme
    with col1:
        st.markdown("""
        <div style="
@@ -162,7 +156,7 @@ with background_tab:
    st.divider()
 
 
-#section 2 of background tab
+    #section 2 of background tab
    st.subheader("2. Recruitment of Neutrophils")
 
 
@@ -173,7 +167,7 @@ with background_tab:
    """)
 
 
-#show diagram of how neutrophil recruitment works (pathway)
+    #show diagram of how neutrophil recruitment works (pathway)
    neutrophil_pathway = """
    digraph NeutrophilPathway {
        graph [bgcolor="transparent", rankdir=LR, pad="0.15",
@@ -224,16 +218,15 @@ with background_tab:
        Release -> Environment [label="Changes local c"];
    }
    """
-#showcase the neutrophil pathway as a chart
+    #showcase the neutrophil pathway as a chart
    st.graphviz_chart(
        neutrophil_pathway,
        use_container_width=True
    )
 
 
-
-
    st.divider()
+
 #section 3 of background tab (show graph of recruitment and movement schedule)
    st.subheader("3. Recruitment and movement schedule")
 
@@ -242,7 +235,7 @@ with background_tab:
    Neutrophils and macrophages are recruited at different times and have different movement schedules.
    It is important to note that macrophages also have a larger lifespan, typically lasting several days to weeks
    so don't need to be recruited as frequently as neutrophils.
-   """)
+   """) #give information about the recruitment and movement schedule
 
 
    render_recruitment_movement_timeline() #calls the timeline from visualizations.py
@@ -360,11 +353,11 @@ with background_tab:
 
 
        Apoptotic -> Clearance;
-       Clearance -> Activation -> Anti -> Resolution;
+       Clearance -> Activation -> Anti -> Resolution; #showcases each of the steps in the pathway
 
 
        Apoptotic -> Necrosis;
-       Necrosis -> Toxic -> Damage;
+       Necrosis -> Toxic -> Damage; #showcases each of the steps in the necrosis pathway
 
 
        { rank=same; Clearance; Necrosis; }
@@ -421,7 +414,8 @@ with background_tab:
 
 
    st.divider()
-#section 5 of the background tab (explain what happens with cytokine concentrations - either impaired or healthy)
+
+    #section 5 of the background tab (explain what happens with cytokine concentrations - either impaired or healthy)
    st.subheader("5. Cytokine Concentrations")
 
 
@@ -443,7 +437,7 @@ with background_tab:
    st.divider()
 
 
-#section 6 of the background tab (the end state of the simulation)
+    #section 6 of the background tab (the end state of the simulation)
    st.subheader("6. Following inflammation over time")
 
 
@@ -454,7 +448,7 @@ with background_tab:
    """)
 
 
-   state_col1, state_col2, state_col3 = st.columns(3)
+   state_col1, state_col2  = st.columns(2)
 
 
    with state_col1: #displays the two states
@@ -492,7 +486,7 @@ with simulation_tab:
 
 
    with control_column:
-       sim = render_controls(create_simulation)
+       sim = render_controls(create_simulation) #control panel for the simulation
 
 
    with visualization_column:
@@ -584,7 +578,7 @@ with discussion_tab:
 
    st.markdown("<div style='height:12px'></div>", unsafe_allow_html=True)
 
-
+    #displayed how combined recruitment effects impact inflammation response
    st.markdown("""
    <div style="
        background:#F0F5FA;
@@ -610,7 +604,7 @@ with discussion_tab:
 
 
   
-#we showed that there are two different inflammatory responses
+    #we showed that there are two different inflammatory responses
    st.subheader("2. Inflammatory Response Patterns")
 
 
