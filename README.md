@@ -3,7 +3,7 @@
 Programming Project Repository for 02-601 Programming for Scientists
 
  
-## Scientific Problem - What the Project is About
+## 1. Background & Scientific Problem 
  
 When you cut your finger or sprain an ankle, your body sends in immune cells to deal with the damage. Two kinds matter
 here. **Neutrophils** arrive first, within minutes; they attack germs and clear debris, but they are short-lived and the
