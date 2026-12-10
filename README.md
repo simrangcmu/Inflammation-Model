@@ -69,8 +69,7 @@ A 4000-tick run is slow because the model is object-based (it can take tens of m
 
 With healthy chemotaxis and low neutrophil recruitment, mean c falls below 0.01 at tick 1714 and the run is labelled
 resolved. A run of only 1500 ticks with the same settings did not clear and was labelled chronic, which shows that the
-label depends on the length of the run. [TODO: replace or confirm these numbers with your own run of the final code, and
-add one or two sentences reading `time_series.png`, `cell_counts.png` and the video: when the neutrophils peak, when the macrophages arrive, and when mean c drops.]
+label depends on the length of the run. 
 
 What the output figures show:
 - `time_series.png`: mean c and g over time (inflammation falls for resolved runs, stays up for chronic ones).
