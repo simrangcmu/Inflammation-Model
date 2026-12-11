@@ -63,6 +63,9 @@ main.py runs **one** simulation and takes four arguments, in this order:
  
 A 4000-tick run is slow because the model is object-based (it can take tens of minutes or more, depending on the parameters); a status line is printed every 500 ticks. Run one combination per command. The random seed is fixed at 0.
 
+To run the **tests**, please use this command - make sure that pytest is installed: 
+  python -m pytest tests -q 
+
 ## 4. Example run and result
 
     python main.py 4000 healthy 0.005 0.04
@@ -134,7 +137,7 @@ Flow: `main.py` -> `abm_runner.run()` -> `simulation.step()` -> `rec` and `snaps
 
 macrophage.py, active_neutrophils.py, apoptotic_neutrophils.py, grid.py, and environment.py were all written by team members and verified by AI to catch bugs (Sathmayi Sridhar, Srujana Dunnara, Simran Gupta)
 
-The dashboard written using AI assistance to understand more about UX/UI design, then verified by team members (Simran Gupta). She drew out a layout of how she wanted to dashboard to look like. 
+The dashboard written using AI assistance to understand more about UX/UI design, then verified by team members (Simran Gupta). She drew out a layout of how she wanted to dashboard to look like prior and then asked AI to build it accordingly. The text written in the dashboard was also written by her. 
 
 main.py, abm_runner.py, metrics.py, plots.py, video.py, compare.py were written by team members (pseudocode and 70% of written code) and then finished and verified using AI assistance (Srujana Dunnara)
 
