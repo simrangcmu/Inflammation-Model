@@ -4,17 +4,17 @@ Verified and debugged by: AI (Claude)
 
 compare.py: compare finished runs without running the model again.
 
-Every `python main.py ...` run leaves outputs/<tag>/time_series.csv, where <tag> looks like
+Every `python main.py ...` run leaves image_outputs/<tag>/time_series.csv, where <tag> looks like
 healthy_pnr0.005_pmr0.04. This script reads all of those files, measures each run, and writes into
-outputs/comparison/:
+image_outputs/comparison/:
     comparison.csv        one row per run: outcome, clear tick, peaks, end state
     compare_curves.png    mean c over time for every run
     compare_outcomes.png  p_nr by p_mr grid: resolved or chronic, and when it cleared
     compare_speed.png     among the resolved runs: how fast did they clear?
     compare_cells.png     neutrophils, apoptotic cells and macrophages over time in every run
 
-    python compare.py                    (from src/; reads <project folder>/outputs)
-    python compare.py path/to/outputs    (a different outputs folder)
+    python compare.py                    (from src/; reads <project folder>/image_outputs)
+    python compare.py path/to/image_outputs    (a different image_outputs folder)
 """
 import glob
 import os
@@ -240,7 +240,7 @@ def main():
     """Load every finished run, measure it, print the comparison and save the table and figures."""
     if len(sys.argv) == 1:
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        outputs_folder = os.path.join(root, "outputs")
+        outputs_folder = os.path.join(root, "image_outputs")
     elif len(sys.argv) == 2:
         outputs_folder = sys.argv[1]
     else:

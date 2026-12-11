@@ -119,7 +119,7 @@ file paths), `unittest.mock` (tests).
 | `src/experiments.py`, `src/run_experiments.py` | short exploratory runs (200 ticks) of all 18 combinations; results in `time_series_results/` |
 | `src/tests/` | pytest suite |
 
-Flow: `main.py` -> `abm_runner.run()` -> `simulation.step()` -> `rec` and `snaps` -> `metrics.py` (label), `plots.py` (figures), `video.py` (mp4) -> `outputs/` and `output/`. `compare.py` reads the saved CSVs afterwards, and the dashboard plays the saved videos.
+Flow: `main.py` -> `abm_runner.run()` -> `simulation.step()` -> `rec` and `snaps` -> `metrics.py` (label), `plots.py` (figures), `video.py` (mp4) -> `image_outputs/` and `mp4_output/`. `compare.py` reads the saved CSVs afterwards, and the dashboard plays the saved videos.
 
 ## 8. Limitations
 

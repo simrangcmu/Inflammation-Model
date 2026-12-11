@@ -22,7 +22,7 @@ import video        # mp4 renderer
 from abm_runner import CHEMOTAXIS, describe, tag
 from metrics import classify_state   # resolved / chronic label
 
-# folders: HERE is src/, ROOT is the project folder that holds src/ and outputs/
+# folders: HERE is src/, ROOT is the project folder that holds src/ , mp4_outputs/ , and image_outputs/
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DEFAULT_TICKS = 4000   # one tick = 1 minute in the paper, so 12000 ticks is about 8.3 days
@@ -67,9 +67,9 @@ def main():
     snap_every = 20
     fps = 25
 
-    # establish the output path: <project folder>/output/<tag>.mp4
+    # establish the output path: <project folder>/mp4_output/<tag>.mp4
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    output_folder = os.path.join(root, "output")
+    output_folder = os.path.join(root, "mp4_output")
     os.makedirs(output_folder, exist_ok=True)
     tag = abm_runner.tag(chemotaxis, p_nr, p_mr)
     video_path = os.path.join(output_folder, f"{tag}.mp4")
@@ -89,7 +89,7 @@ def main():
     print(f"Outcome: {label}; mean c first below 0.01: {clear_text}")
 
     # one folder per run, so different runs do not overwrite each other
-    run_folder = os.path.join(root, "outputs", tag)
+    run_folder = os.path.join(root, "image_outputs", tag)
     os.makedirs(run_folder, exist_ok=True)
 
     # per-tick numbers, one row per tick (opens in Excel)
