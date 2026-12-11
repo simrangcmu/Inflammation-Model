@@ -8,7 +8,7 @@ Run the whole project on the group's object-based model.
 What it does
   1. simulates the model for input (chemotaxis settings, p_nr values and p_mr values)
   2. labels each run resolved or chronic (metrics.classify_state) and finds when mean c clears
-  3. writes figures, one mp4 per run, a per-tick table (time_series.csv), results.json and summary.md to outputs/
+    3. writes figures, one mp4 per run and a per-tick table (time_series.csv) to outputs/
 """
 import sys
 import os

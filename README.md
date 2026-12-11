@@ -5,10 +5,11 @@ Programming Project Repository for 02-601 Programming for Scientists
  
 ## 1. Background & Scientific Problem 
  
-When you cut your finger or sprain an ankle, your body sends in immune cells to deal with the damage. **Neutrophils** arrive first, within minutes, and attack germs and clear debris, but they are short-lived and the
+When you cut your finger or sprain an ankle, your body sends in immune cells to deal with the damage. Two kinds matter
+here. **Neutrophils** arrive first, within minutes; they attack germs and clear debris, but they are short-lived and the
 signals they release add to the inflammation (the redness and swelling). **Macrophages** arrive later; they clean up the
 dying neutrophils and release signals that calm the inflammation down. If the cleanup keeps pace, the inflammation fades and the tissue heals. If it falls behind, the dying neutrophils burst and release even more of the inflammatory signal, and
-the inflammation can stay switched on instead of fading, becoming chronic. 
+the inflammation can stay switched on instead of fading, known as chronic inflammation. 
 
 Bayani et al. (2020) showed that with an agent-based model, *where* cells are matters: macrophages must physically reach apoptotic neutrophils before those burst.
 
@@ -61,8 +62,6 @@ main.py runs **one** simulation and takes four arguments, in this order:
 | `p_mr` | macrophage recruitment probability | 0 to 1, e.g. 0.01, 0.02, 0.04 |
  
 A 4000-tick run is slow because the model is object-based (it can take tens of minutes or more, depending on the parameters); a status line is printed every 500 ticks. Run one combination per command. The random seed is fixed at 0.
-
-To run the dashboard, please install **streamlit** so you can locally host the program. This is the command we used: **streamlit run src/dashboard/app.py**
 
 ## 4. Example run and result
 
@@ -130,20 +129,17 @@ Flow: `main.py` -> `abm_runner.run()` -> `simulation.step()` -> `rec` and `snaps
 - Each setting is run once (seed 0), so the comparisons are descriptive; they do not test whether differences are larger than run-to-run variation.
 - Impaired chemotaxis is applied to neutrophils only, as in the paper. Whether impairing macrophage chemotaxis as well would change the outcomes is untested here and, as far as we can tell, in the paper.
 - The model describes days after an injury, not the months or years of chronic inflammatory conditions.
-- The model's parameters are based on experimental data from COPD, which may not correlate directly to an acute inflammatory response.
 
 ## 9. Authorship and AI use
 
-macrophage.py, active_neutrophil.py, apoptotic_neutrophil.py, grid.py, and environment.py were all written by team members and verified by AI to catch bugs (Sathmayi Sridhar)
+macrophage.py, active_neutrophil.py, apoptotic_neutrophil.py, grid.py, and environment.py were all written by team members and verified by AI to catch bugs (Sathmayi Sridhar, Srujana Dunnara, Simran Gupta)
 
-The dashboard visualization/format was using AI assistance to understand more about UX/UI design, then verified by team members (Simran Gupta). The text that is written in the dasbhoard was written by Simran Gupta. 
+The dashboard written using AI assistance to understand more about UX/UI design, then verified by team members (Simran Gupta). She drew out a layout of how she wanted to dashboard to look like. 
 
 main.py, abm_runner.py, metrics.py, plots.py, video.py, compare.py were written by team members (pseudocode and 70% of written code) and then finished and verified using AI assistance (Srujana Dunnara)
 
-Test files were written with the assistance of AI (Sathmayi Sridhar)
+Test files were written with the assistance of AI (Sathmayi Sridhar, Srujana Dunnara)
 
-Claude also suggested two small edits to team files: the prev_move fix in
-macrophage.py and a speed-up in active_neutrophils.py. 
 
 ## 10. References
 
