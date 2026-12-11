@@ -244,7 +244,7 @@ def main():
     elif len(sys.argv) == 2:
         outputs_folder = sys.argv[1]
     else:
-        raise ValueError("Error: use  python compare.py  or  python compare.py path/to/outputs")
+        raise ValueError("Error: use  python compare.py  or  python compare.py path/to/image_outputs")
 
     runs = load_runs(outputs_folder)
     if len(runs) == 0:

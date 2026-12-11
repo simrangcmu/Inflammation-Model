@@ -8,7 +8,7 @@ Run the whole project on the group's object-based model.
 What it does
   1. simulates the model for input (chemotaxis settings, p_nr values and p_mr values)
   2. labels each run resolved or chronic (metrics.classify_state) and finds when mean c clears
-    3. writes figures, one mp4 per run and a per-tick table (time_series.csv) to outputs/
+    3. writes figures, one mp4 per run and a per-tick table (time_series.csv) to image_outputs/ and mp4_output/
 """
 import sys
 import os
@@ -22,7 +22,7 @@ import video        # mp4 renderer
 from abm_runner import CHEMOTAXIS, describe, tag
 from metrics import classify_state   # resolved / chronic label
 
-# folders: HERE is src/, ROOT is the project folder that holds src/ , mp4_outputs/ , and image_outputs/
+# folders: HERE is src/, ROOT is the project folder that holds src/ , mp4_output/ , and image_outputs/
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DEFAULT_TICKS = 4000   # one tick = 1 minute in the paper, so 12000 ticks is about 8.3 days
